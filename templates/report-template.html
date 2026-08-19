@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>orgspark — Org Assessment</title>
+<style>
+  :root{--navy:#0f172a;--blue:#7c3aed;--ink:#0f172a;--grey:#64748b;--line:#e2e8f0;--bg:#f8fafc;
+        --hi:#ba0517;--med:#dd7a01;--lo:#2e844a;--card:#fff;--v50:#f5f3ff;--v100:#ede9fe;--v700:#6d28d9;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:linear-gradient(120deg,#1e1b4b,#5b21b6);color:#fff;padding:22px 28px}
+  header .brand{font-weight:800;letter-spacing:.5px;font-size:13px;color:#c4b5fd;text-transform:uppercase}
+  header h1{font-size:24px;margin:2px 0 2px}
+  header .sub{color:#ddd6fe;font-size:13px}
+  .forecast{margin-top:10px;background:rgba(255,255,255,.16);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;color:#ede9fe;display:inline-block}
+  .stats{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.13);border-radius:10px;padding:8px 14px}
+  .stat b{font-size:20px;display:block;line-height:1}
+  .stat span{font-size:11px;color:#ddd6fe}
+  nav{display:flex;gap:4px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+  nav button{border:0;background:none;padding:12px 14px;font-size:13px;font-weight:600;color:var(--grey);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button.active{color:var(--blue);border-bottom-color:var(--blue)}
+  .inv-table{border-collapse:collapse;width:100%;font-size:12px;margin:0 0 16px}
+  .inv-table th{ text-align:left;padding:6px 10px;background:#f8fafc;color:#64748b;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #e2e8f0}
+  .inv-table td{padding:6px 10px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+  .inv-badge{font-weight:700;font-size:11px;white-space:nowrap}
+  .inv-ok{color:#047857}.inv-watch{color:#b45309}.inv-fix{color:#dc2626}.inv-na{color:#94a3b8}
+  .ai-verdict{font-weight:700;font-size:11px;white-space:nowrap;padding:2px 8px;border-radius:6px;background:#f5f3ff;border:1px solid #ddd6fe}
+  .ai-ok{color:#047857}.ai-watch{color:#b45309}.ai-fix{color:#dc2626}
+  .xcharts{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:0 0 16px}
+  .xbar-row{display:flex;align-items:center;gap:8px;margin:5px 0}
+  .xbar-label{width:110px;font-size:12px;font-weight:600;flex:none}
+  .xbar-track{flex:1;height:12px;border-radius:6px;background:#f1f5f9;overflow:hidden}
+  .xbar-fill{display:block;height:100%;border-radius:6px}
+  .xbar-bad{background:#ef4444}.xbar-warn{background:#f59e0b}.xbar-ok{background:#10b981}.xbar-dom{background:#6366f1}
+  .xbar-val{width:34px;font-size:12px;color:#64748b;text-align:right;flex:none}
+  @media (max-width:700px){.xcharts{grid-template-columns:1fr}}
+  main{padding:22px 28px;max-width:1080px;margin:0 auto}
+  .subhead{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--blue);margin:18px 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(9,46,95,.04)}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .card h3{font-size:15px;color:var(--navy)}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;color:#fff}
+  .pill.lbl{background:var(--v50);color:var(--v700)}
+  .P1{background:var(--hi)}.P2{background:var(--med)}.P3{background:var(--lo)}
+  .lvl{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px}
+  .High{background:#fde7e9;color:var(--hi)}.Medium{background:#fef3e0;color:var(--med)}.Low{background:#e3f5ea;color:var(--lo)}
+  .wa{font-size:11px;font-weight:700;color:var(--v700);background:var(--v50);padding:3px 9px;border-radius:6px}
+  .card p{font-size:13px;color:#33475b;margin:6px 0}
+  .card .rec{font-size:13px;color:var(--navy);border-left:3px solid var(--blue);padding-left:10px;margin-top:8px}
+  .ev{font-size:11px;color:var(--grey);margin-top:6px}
+  .ev code{background:var(--v50);padding:1px 5px;border-radius:4px}
+  .ev-list{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+  .ev-list li{font-size:12px;color:var(--grey);padding:4px 0;border-bottom:1px solid var(--line)}
+  .ev-list code{background:var(--v50);color:var(--v700);padding:1px 6px;border-radius:4px;font-size:11px;margin-right:6px}
+  .ev-list .ev-more{font-style:italic}
+  .est{font-size:12px;font-weight:700;color:var(--navy)}
+  .exec .card{border-left:4px solid var(--blue)}
+  .sc-summary{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+  .sc-chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--ink)}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .d-green{background:var(--lo)}.d-amber{background:var(--med)}.d-red{background:var(--hi)}
+  .d-nodata{background:#c3ccda}.d-na{background:#c3ccda;opacity:.55}
+  .sc-grid{display:grid;grid-template-columns:1fr;gap:8px}
+  .sc-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid #c3ccda;border-radius:8px;padding:10px 14px}
+  .sc-row.green{border-left-color:var(--lo)}.sc-row.amber{border-left-color:var(--med)}.sc-row.red{border-left-color:var(--hi)}
+  .sc-row.nodata,.sc-row.na{opacity:.72}
+  .sc-val{font-size:18px;font-weight:800;min-width:74px;text-align:right;color:var(--navy)}
+  .sc-val small{font-size:11px;font-weight:600;color:var(--grey)}
+  .sc-body{flex:1}
+  .sc-body b{font-size:13px;color:var(--navy)}
+  .sc-why{font-size:11px;color:var(--grey);margin-top:2px}
+  .sc-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 7px;border-radius:5px;background:var(--v50);color:var(--grey);white-space:nowrap}
+  .sc-note{font-size:11px;font-style:italic;color:#96a3b8}
+  .ben{font-size:12px;color:var(--lo);margin-top:5px}
+  .dl-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-left:4px solid #c3ccda;border-radius:8px;padding:9px 13px;margin-bottom:7px}
+  .dl-new{border-left-color:var(--blue)}.dl-regressed{border-left-color:var(--hi)}
+  .dl-resolved{border-left-color:var(--lo)}.dl-improved{border-left-color:var(--lo)}.dl-unchanged{border-left-color:#c3ccda}
+  .dl-badge{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border-radius:5px;white-space:nowrap;color:#fff}
+  .b-new{background:var(--blue)}.b-regressed{background:var(--hi)}.b-resolved{background:var(--lo)}.b-improved{background:var(--lo)}.b-unchanged{background:#9aa8bd}
+  .dl-title{flex:1;font-size:13px;color:var(--navy)}
+  .dl-meta{font-size:11px;color:var(--grey);white-space:nowrap}
+  footer{padding:16px 28px;color:#8aa0bd;font-size:11px;text-align:center}
+  /* priority matrix */
+  .mx-grid{display:grid;grid-template-columns:110px 1fr 1fr 1fr;gap:8px;margin:12px 0}
+  .mx-head{font-size:11px;font-weight:700;color:var(--grey);align-self:end;padding:4px}
+  .mx-side{align-self:center;text-align:right;padding-right:8px}
+  .mx-cell{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;cursor:pointer;
+    display:flex;flex-direction:column;gap:2px;transition:transform .1s}
+  .mx-cell:hover{transform:scale(1.02)}
+  .mx-cell b{font-size:13px;color:var(--navy)}
+  .mx-count{font-size:22px;font-weight:800;color:var(--navy)}
+  .mx-score{font-size:11px;color:var(--grey)}
+  .mx-good{border-left:5px solid var(--lo);background:#f2faf5}
+  .mx-watch{border-left:5px solid var(--med);background:#fffaf2}
+  .mx-warn{border-left:5px solid #e8871e;background:#fff6ec}
+  .mx-bad{border-left:5px solid var(--hi);background:#fdf3f4}
+  /* print: the report becomes the PDF — File → Print → Save as PDF */
+  @media print{
+    nav{display:none}
+    header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .mx-cell:hover{transform:none}
+    #view{display:none}
+    #print-view{display:block!important}
+    .print-section{page-break-before:always;padding-top:8px}
+    .print-section:first-child{page-break-before:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">orgspark · Org Assessment</div>
+  <h1 id="org">—</h1>
+  <div class="sub" id="meta">Generated — · rubric: Risk × Value → Priority</div>
+  <div class="forecast" id="forecast" hidden></div>
+  <div class="stats" id="stats"></div>
+</header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<main id="print-view" style="display:none"></main>
+<footer>Generated by <b>orgspark</b> — self-contained, offline-safe. Findings are reviewed by a human before this report exists; verify before action.</footer>
+
+<script>
+/* ---- DATA BLOCK: build-report replaces this with real approved findings ---- */
+let REPORT = { org: "DEMO-ORG", generated: "2026-01-01", domains: { CD: "Configuration & Development" },
+  findings: [{ id: "F-CD-001", domain: "CD", subdomain: "CD-02", title: "Demo finding",
+    observation: "This is template demo data — build-report injects the real run.",
+    wa: { pillar: "Adaptable", anti: "Code-quality debt" }, risk: "Medium", value: "Medium", effort: "Low",
+    priority: "P2", timeline: "ST", days: [1, 3], rec: "Replace me with a real run.", benefit: "",
+    ev: [{ s: "demo", ref: "template" }], sig: ["SIG-0001"] }] };
+let SCORECARD = { domains: { CD: "Configuration & Development" }, metrics: [] };
+let DELTA = null;
+/* ---- END DATA BLOCK ---- */
+
+/* All org-derived strings pass through esc() — org metadata is untrusted input. */
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cls = (v, allowed, fb) => (allowed.includes(v) ? v : fb); // class names from data: allowlist
+
+let F = REPORT.findings;
+const nav = document.getElementById("tabs");
+
+// boot() renders everything from the current REPORT/SCORECARD/DELTA — run at
+// load (spliced data or demo) and again on postMessage (the app preview path).
+function boot() {
+  F = REPORT.findings;
+  document.getElementById("org").textContent = REPORT.org;
+  document.getElementById("meta").textContent = "Generated " + REPORT.generated + " · rubric: Risk × Value → Priority";
+  const fc = document.getElementById("forecast");
+  if (REPORT.forecast) {
+    fc.hidden = false;
+    fc.textContent = `${REPORT.forecast.icon} Forecast: ${REPORT.forecast.label} — ${REPORT.forecast.line}`;
+  } else {
+    fc.hidden = true;
+  }
+
+  const p1count = F.filter((f) => f.priority === "P1").length;
+  const lo = F.reduce((a, f) => a + f.days[0], 0), hi = F.reduce((a, f) => a + f.days[1], 0);
+  document.getElementById("stats").innerHTML =
+    `<div class="stat"><b>${F.length}</b><span>findings</span></div>
+     <div class="stat"><b>${p1count}</b><span>P1 (critical)</span></div>
+     <div class="stat"><b>${esc(lo)}–${esc(hi)}</b><span>est. effort (days)</span></div>`;
+
+  const hasDelta = DELTA && DELTA.items && DELTA.items.length;
+  const hasInv = REPORT.inventory && Object.values(REPORT.inventory).some((a) => a && a.length);
+  const doms = [...new Set(F.map((f) => f.domain))];
+  const tabs = ["SCORE", "MATRIX", "EXEC", ...(hasInv ? ["INVENTORY"] : []), ...(hasDelta ? ["DELTA"] : []), ...doms];
+  const tabLabel = (t) => t === "SCORE" ? "Scorecard" : t === "MATRIX" ? "Priority Matrix" : t === "EXEC" ? "Executive Summary" : t === "INVENTORY" ? "Inventory" : t === "DELTA" ? "Delta vs. last run" : (REPORT.domains[t] || t);
+  nav.replaceChildren();
+  tabs.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.textContent = tabLabel(t);
+    b.onclick = () => show(t, b);
+    if (i === 0) b.className = "active";
+    nav.appendChild(b);
+  });
+  show("SCORE", nav.children[0]);
+}
+
+const PRI = ["P1", "P2", "P3"], LVL = ["High", "Medium", "Low"];
+function card(f) {
+  return `<div class="card"><div class="top"><h3>${esc(f.title)}</h3><span class="pill ${cls(f.priority, PRI, "P3")}">${esc(f.priority)} · ${esc(f.timeline)}</span></div>
+    <div class="pills"><span class="wa">${esc(f.wa.pillar)} · ${esc(f.wa.anti)}</span>
+      <span class="lvl ${cls(f.risk, LVL, "Medium")}">Risk ${esc(f.risk)}</span><span class="lvl ${cls(f.value, LVL, "Medium")}">Value ${esc(f.value)}</span><span class="lvl ${cls(f.effort, LVL, "Medium")}">Effort ${esc(f.effort)}</span>
+      <span class="pill lbl">${esc(f.subdomain)}</span></div>
+    <p>${esc(f.observation)}</p>
+    <div class="rec">${esc(f.rec)}</div>
+    ${f.benefit ? `<div class="ben">✔ ${esc(f.benefit)}</div>` : ""}
+    <ul class="ev-list">${f.ev.slice(0, 3).map((e) => `<li><code>${esc(e.s)}</code> ${esc(e.ref)}</li>`).join("")}
+      ${f.ev.length > 3 ? `<li class="ev-more">+ ${f.ev.length - 3} more evidence item(s) · ${f.sig.length} signal(s) cited in findings.json</li>` : ""}</ul>
+    <div class="ev"><span class="est">Effort ${esc(f.days[0])}–${esc(f.days[1])} person-days</span> · cites ${f.sig.length} signal(s)</div></div>`;
+}
+
+const SC_STATUS = { green: "d-green", amber: "d-amber", red: "d-red", "no-data": "d-nodata", "not-assessed": "d-na" };
+const SC_CLASS = { green: "green", amber: "amber", red: "red", "no-data": "nodata", "not-assessed": "na" };
+function scRow(m) {
+  const val = (m.value === null || m.value === undefined) ? "—" : (m.value === true ? "Yes" : m.value === false ? "No" : m.value);
+  const unit = (m.unit && m.value !== null && m.value !== undefined && typeof m.value !== "boolean") ? ` <small>${esc(m.unit)}</small>` : "";
+  const right = m.note ? `<span class="sc-note">${esc(m.note)}</span>` : `<span class="sc-tag">${esc(m.status).replace("-", " ")}</span>`;
+  return `<div class="sc-row ${SC_CLASS[m.status] || "nodata"}">
+    <div class="sc-val">${esc(val)}${unit}</div>
+    <div class="sc-body"><b>${esc(m.label)}</b><div class="sc-why">${esc(m.why || "")}</div></div>
+    ${right}</div>`;
+}
+function renderScorecard(v) {
+  const M = SCORECARD.metrics;
+  const cnt = (s) => M.filter((m) => m.status === s).length;
+  const chips = [["green", "Healthy"], ["amber", "Watch"], ["red", "At risk"], ["no-data", "No data"], ["not-assessed", "Not assessed"]]
+    .map(([s, l]) => `<span class="sc-chip"><span class="dot ${SC_STATUS[s]}"></span>${cnt(s)} ${l}</span>`).join("");
+  const sdoms = [...new Set(M.map((m) => m.domain))];
+  const groups = sdoms.map((d) => `<div class="subhead">${esc(SCORECARD.domains[d] || d)}</div>
+    <div class="sc-grid">${M.filter((m) => m.domain === d).map(scRow).join("")}</div>`).join("");
+  v.innerHTML = `<div class="subhead">Vital signs — the Dangeometer</div>
+    <div class="sc-summary">${chips}</div>
+    <p style="font-size:12px;color:var(--grey);margin:-6px 0 6px">Deterministic snapshot. <b>No data</b> = no signal fed the metric; <b>not assessed</b> = needs runtime (Event Monitoring). Never a false green.</p>
+    ${groups}`;
+}
+// ---- Impact × Effort priority matrix (Quick Wins → Skip) ----
+// Impact = business value (rows, High→Low) · Effort = implementation cost
+// (cols, Low→High). Cell score = Σ severity points (P1:5, P2:3, P3:1).
+// "Skip" is a first-class verdict: consciously declined work.
+const MATRIX_CELLS = [
+  ["Quick Wins", "Prioritize", "Strategic"],
+  ["Take Along", "Evaluate", "Weigh Up"],
+  ["Opportunistic", "Defer", "Skip"],
+];
+const MATRIX_TONE = [["good", "good", "watch"], ["good", "watch", "warn"], ["watch", "warn", "bad"]];
+const IMPACT_ROW = { High: 0, Medium: 1, Low: 2 };
+const EFFORT_COL = { Low: 0, Medium: 1, High: 2 };
+const PRI_PTS = { P1: 5, P2: 3, P3: 1 };
+function matrixOf(findings) {
+  const cells = MATRIX_CELLS.map((row) => row.map(() => ({ items: [], score: 0 })));
+  for (const f of findings) {
+    const r = IMPACT_ROW[f.value] ?? 1;
+    const c = EFFORT_COL[f.effort] ?? 1;
+    cells[r][c].items.push(f);
+    cells[r][c].score += PRI_PTS[f.priority] ?? 1;
+  }
+  return cells;
+}
+function renderMatrix(v) {
+  const cells = matrixOf(F);
+  let html = `<div class="subhead">Priority matrix — impact × effort</div>
+    <p style="font-size:12px;color:var(--grey)">Rows: business value (high → low). Columns: effort (low → high). Start top-left; the Skip cell is consciously declined work — declining is a verdict too.</p>
+    <div class="mx-grid"><div class="mx-corner"></div>
+    <div class="mx-head">Effort: Low</div><div class="mx-head">Effort: Medium</div><div class="mx-head">Effort: High</div>`;
+  const rowLabels = ["Value: High", "Value: Medium", "Value: Low"];
+  cells.forEach((row, r) => {
+    html += `<div class="mx-head mx-side">${rowLabels[r]}</div>`;
+    row.forEach((cell, c) => {
+      html += `<div class="mx-cell mx-${MATRIX_TONE[r][c]}" data-rc="${r}${c}">
+        <b>${MATRIX_CELLS[r][c]}</b><span class="mx-count">${cell.items.length}</span>
+        <span class="mx-score">score ${cell.score}</span></div>`;
+    });
+  });
+  html += `</div><div id="mx-detail"></div>`;
+  // Ranked list: Quick Wins first, then by score, Skip last.
+  const flat = [];
+  cells.forEach((row, r) => row.forEach((cell, c) => flat.push({ r, c, name: MATRIX_CELLS[r][c], ...cell })));
+  flat.sort((a, b) => (a.name === "Quick Wins" ? -1 : b.name === "Quick Wins" ? 1 : a.name === "Skip" ? 1 : b.name === "Skip" ? -1 : b.score - a.score));
+  html += `<div class="subhead">Ranked</div>` + flat.filter((x) => x.items.length).map((x) =>
+    `<div class="dl-row"><span class="dl-badge b-unchanged">${esc(x.name)}</span>
+     <span class="dl-title">${x.items.length} finding(s) · score ${x.score}</span>
+     <span class="dl-meta">${x.items.slice(0, 3).map((f) => esc(f.id)).join(" · ")}${x.items.length > 3 ? " …" : ""}</span></div>`).join("");
+  v.innerHTML = html;
+  v.querySelectorAll(".mx-cell").forEach((el) => {
+    el.addEventListener("click", () => {
+      const r = +el.dataset.rc[0], c = +el.dataset.rc[1];
+      document.getElementById("mx-detail").innerHTML =
+        `<div class="subhead">${MATRIX_CELLS[r][c]} — ${cells[r][c].items.length} finding(s)</div>` + cells[r][c].items.map(card).join("");
+    });
+  });
+}
+
+const DL_LABEL = { new: "New", regressed: "Regressed", resolved: "Resolved", improved: "Improved", unchanged: "Unchanged" };
+function renderDelta(v) {
+  const S = DELTA.summary || {};
+  const chips = [["new", "🆕"], ["resolved", "✅"], ["regressed", "🔺"], ["improved", "🔻"], ["unchanged", "➖"]]
+    .map(([k, i]) => `<span class="sc-chip">${i} ${S[k] || 0} ${DL_LABEL[k]}</span>`).join("");
+  const rows = DELTA.items.map((d) => {
+    const change = d.risk_prior && d.risk_prior !== d.risk ? ` · Risk ${esc(d.risk_prior)}→${esc(d.risk)}` : (d.risk ? ` · Risk ${esc(d.risk)}` : "");
+    return `<div class="dl-row dl-${cls(d.status, Object.keys(DL_LABEL), "unchanged")}"><span class="dl-badge b-${cls(d.status, Object.keys(DL_LABEL), "unchanged")}">${DL_LABEL[d.status] || esc(d.status)}</span>
+      <span class="dl-title">${esc(d.title)}</span><span class="dl-meta">${esc(d.domain)}/${esc(d.subdomain)}${change}</span></div>`;
+  }).join("");
+  v.innerHTML = `<div class="subhead">Change since ${esc(DELTA.prior_generated || "last run")}</div>
+    <div class="sc-summary">${chips}</div>
+    <p style="font-size:12px;color:var(--grey);margin:-6px 0 10px">Matched across runs by issue signature (sub-domain + title). <b>Resolved</b> = gone or no longer detected; <b>regressed</b> = risk went up.</p>
+    ${rows}`;
+}
+const INV_SECTIONS = [
+  ["apexClasses", "Apex classes", ["Class", "Verdict", "LOC", "Test", "SOQL", "DML", "Loops", "Issues"],
+    (r) => [r.name, r.flag, r.loc, r.isTest ? "yes" : "no", r.soql, r.dml, r.loops, (r.issues || []).join("; ") || "—"]],
+  ["triggers", "Triggers", ["Trigger", "Verdict", "Object", "LOC", "Handler", "Issues"],
+    (r) => [r.name, r.flag, r.object, r.loc, r.hasHandler ? "yes" : "NO", (r.issues || []).join("; ") || "—"]],
+  ["flows", "Flows", ["Flow", "Verdict", "Type", "Status", "Elements", "Issues"],
+    (r) => [r.name, r.flag, r.type, r.status, r.elements, (r.issues || []).join("; ") || "—"]],
+  ["components", "Components (LWC / Aura)", ["Component", "Verdict", "Kind", "LOC", "Tests", "Issues"],
+    (r) => [r.name, r.flag, r.kind, r.loc, r.hasTest ? "yes" : "no", (r.issues || []).join("; ") || "—"]],
+  ["validationRules", "Validation rules", ["Rule", "Verdict", "Object", "Active", "Has message", "Issues"],
+    (r) => [r.name, r.flag, r.object || "—", r.active ? "yes" : "NO", r.hasMessage ? "yes" : "NO", (r.issues || []).join("; ") || "—"]],
+  ["objects", "Objects (from source files)", ["Object", "Verdict", "Custom field files", "Issues"],
+    (r) => [r.name, r.flag, r.customFieldFiles, (r.issues || []).join("; ") || "—"]],
+  ["objectsOwd", "Objects & sharing (OWD)", ["Object", "Verdict", "Type", "Internal OWD", "External OWD", "Issues"],
+    (r) => [r.name, r.flag, r.managed ? `Managed (${r.namespace})` : r.custom ? "Custom" : "Standard", r.internal, r.external, (r.issues || []).join("; ") || "—"]],
+  ["objectFields", "Object field counts", ["Object", "Verdict", "Custom fields", "Issues"],
+    (r) => [r.name, r.flag, r.customFields, (r.issues || []).join("; ") || "—"]],
+  ["packages", "Installed packages", ["Package", "Verdict", "Namespace", "Version"],
+    (r) => [r.name, r.flag, r.namespace || "—", r.version || "—"]],
+  ["licenses", "Licenses", ["License", "Verdict", "Kind", "Total", "Used", "Unused", "Issues"],
+    (r) => [r.name, r.flag, r.kind, r.total, r.used, r.unused, (r.issues || []).join("; ") || "—"]],
+  ["frameworks", "Architecture & foundations", ["Framework / Practice", "Status", "Evidence", "Why it matters"],
+    (r) => [r.name, r.flag, r.evidence || "—", r.why]],
+  ["experience", "Experience Cloud", ["Type", "Name", "Detail", "Verdict"],
+    (r) => [r.type, r.name, r.detail || "—", r.flag]],
+  ["profilesPerms", "Profiles & permission sets", ["Component", "Type", "Users", "System perms", "Verdict"],
+    (r) => [r.name, r.kind, r.users, r.systemPerms || "—", r.flag]],
+  ["psgs", "Permission set groups", ["Group", "Label", "Status", "Verdict"],
+    (r) => [r.name, r.label, r.status || "—", r.flag]],
+  ["vfPages", "Visualforce (legacy)", ["Page", "API version", "Verdict"],
+    (r) => [r.name, r.apiVersion, r.flag]],
+  ["staticResources", "Static resources", ["Resource", "Size (KB)", "Verdict"],
+    (r) => [r.name, r.sizeKB, r.flag]],
+  ["integrationEndpoints", "Integration endpoints", ["Type", "Name", "Endpoint", "Verdict"],
+    (r) => [r.type, r.name, r.endpoint || "—", r.flag]],
+  ["dataIntegrity", "Data integrity", ["Type", "Name", "Detail", "Verdict"],
+    (r) => [r.type, r.name, r.detail || "—", r.flag]],
+  ["processAutomation", "Process automation", ["Type", "Name", "Object", "Verdict"],
+    (r) => [r.type, r.name, r.object || "—", r.flag]],
+  ["cmdtTypes", "Custom metadata types", ["Type", "Label", "Verdict"],
+    (r) => [r.name, r.label || "—", r.flag]],
+  ["recordTypes", "Record types", ["Object", "Count", "Inactive", "Verdict"],
+    (r) => [r.object, r.count, r.inactive, r.flag]],
+  ["layouts", "Page layouts (screen friction)", ["Layout", "Object", "Fields", "Verdict"],
+    (r) => [r.name, r.object, r.fields, r.flag]],
+  ["discoveredUnassessed", "Unassessed surface", ["Kind", "What", "Note"],
+    (r) => [r.kind, r.name, r.note]],
+  ["recordCounts", "Record volumes (top 30, counts only)", ["Object", "~Records", "Verdict"],
+    (r) => [r.name, r.count.toLocaleString(), r.flag]],
+  ["agents", "Agentforce & bots", ["Kind", "Name", "Detail", "Verdict"],
+    (r) => [r.kind, r.name, r.detail || "—", r.flag]],
+  ["dashboards", "Dashboards", ["Dashboard", "Last referenced", "Verdict"],
+    (r) => [r.name, r.last, r.flag]],
+  ["releaseUpdates", "Release updates", ["Update", "Release", "Category", "Status", "Due", "Verdict"],
+    (r) => [r.name, r.label, r.category, r.status, r.due, r.flag]],
+  ["scontrols", "S-Controls (relics)", ["S-Control", "Verdict"],
+    (r) => [r.name, r.flag]],
+  ["customSettings", "Custom settings", ["Setting", "Label", "Verdict"],
+    (r) => [r.name, r.label, r.flag]],
+  ["scheduledJobs", "Scheduled Apex jobs", ["Job", "State", "Next fire", "Verdict"],
+    (r) => [r.name, r.state, r.next, r.flag]],
+  ["sharingRules", "Sharing rules", ["Object", "Rule", "Type", "Access", "Verdict"],
+    (r) => [r.object, r.name, r.kind, r.access, r.flag]],
+  ["customTabs", "Custom tabs", ["Tab", "Object", "Verdict"],
+    (r) => [r.name, r.object || "—", r.flag]],
+];
+function invBadge(flag) {
+  const f2 = String(flag || "");
+  const tone = f2.startsWith("✅") ? "ok" : f2.startsWith("🔴") ? "fix" : f2.startsWith("—") ? "na" : "watch";
+  return `<span class="inv-badge inv-${tone}">${esc(f2)}</span>`;
+}
+function reuseBadge(v) {
+  const s2 = String(v || "").replace(/^✦\s*/, "");
+  const tone = s2 === "Reuse as-is" ? "ok" : s2 === "Rebuild clean" ? "fix" : "watch";
+  return `<span class="ai-verdict ai-${tone}">✦ ${esc(s2)}</span>`;
+}
+function renderInventory(v) {
+  const inv = REPORT.inventory || {};
+  let html = `<p style="font-size:12px;color:var(--grey);margin:0 0 10px">The census: every audited component with its own verdict — the healthy ones included. Full detail per component lives in the workbook (.xlsx).</p>`;
+  for (const [key, label, headers, rowFn] of INV_SECTIONS) {
+    const rows = inv[key] || [];
+    if (!rows.length) continue;
+    const clean = rows.filter((r) => String(r.flag || "").startsWith("✅")).length;
+    const hasReuse = rows.some((r) => r.reuse);
+    const vAt = headers.indexOf("Verdict") + 1 || headers.length;
+    const hdrs = hasReuse ? [...headers.slice(0, vAt), "✦ AI — Reuse", "✦ AI — Why", ...headers.slice(vAt)] : headers;
+    html += `<div class="subhead">${label} — ${rows.length} audited · ${clean} clean${hasReuse ? " · <span style=\"color:var(--v700)\">✦ AI reuse verdicts applied</span>" : ""}</div>
+      <div style="overflow-x:auto"><table class="inv-table"><thead><tr>${hdrs.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>`;
+    html += rows.map((r) => {
+      let cells = rowFn(r).map((c) => /^(✅|🟡|🔴)/.test(String(c ?? "")) ? `<td>${invBadge(c)}</td>` : `<td>${esc(c ?? "")}</td>`);
+      if (hasReuse) {
+        const ai = [
+          r.reuse ? `<td>${reuseBadge(r.reuse)}</td>` : "<td>—</td>",
+          `<td style="font-size:11px;color:var(--grey)">${esc([r.reuseRationale, r.reuseConditions].filter(Boolean).join(" · ") || "")}</td>`,
+        ];
+        cells = [...cells.slice(0, vAt), ...ai, ...cells.slice(vAt)];
+      }
+      return `<tr>${cells.join("")}</tr>`;
+    }).join("");
+    html += `</tbody></table></div>`;
+  }
+  v.innerHTML = html;
+}
+function xbar(label, v, max, tone) {
+  const w = max > 0 ? Math.round((100 * v) / max) : 0;
+  return `<div class="xbar-row"><span class="xbar-label">${esc(label)}</span>
+    <span class="xbar-track"><span class="xbar-fill xbar-${tone}" style="width:${w}%"></span></span>
+    <span class="xbar-val">${esc(v)}</span></div>`;
+}
+function renderExec(v) {
+  const pr = { P1: 0, P2: 0, P3: 0 };
+  F.forEach((f) => { pr[f.priority] = (pr[f.priority] || 0) + 1; });
+  const prMax = Math.max(pr.P1, pr.P2, pr.P3, 1);
+  const byDom = {};
+  F.forEach((f) => { byDom[f.domain] = (byDom[f.domain] || 0) + 1; });
+  const domMax = Math.max(1, ...Object.values(byDom));
+  const charts = `<div class="xcharts">
+    <div><div class="subhead">Risk profile</div>
+      ${xbar("P1 critical", pr.P1, prMax, "bad")}${xbar("P2", pr.P2, prMax, "warn")}${xbar("P3", pr.P3, prMax, "ok")}</div>
+    <div><div class="subhead">Findings by domain</div>
+      ${Object.entries(byDom).sort((a, b) => b[1] - a[1]).map(([d, n2]) => xbar(REPORT.domains[d] || d, n2, domMax, "dom")).join("")}</div>
+  </div>`;
+  const p1s = F.filter((f) => f.priority === "P1");
+  const wins = F.filter((f) => f.effort === "Low" && f.value !== "Low" && f.priority !== "P1");
+  v.innerHTML = `<div class="exec">${charts}<div class="subhead">Top risks (P1)</div>${p1s.map(card).join("")}
+    <div class="subhead">Quick wins (low effort, real value)</div>${wins.map(card).join("")}</div>`;
+}
+function show(tab, btn) {
+  [...nav.children].forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const v = document.getElementById("view");
+  if (tab === "SCORE") { renderScorecard(v); return; }
+  if (tab === "MATRIX") { renderMatrix(v); return; }
+  if (tab === "INVENTORY") { renderInventory(v); return; }
+  if (tab === "DELTA") { renderDelta(v); return; }
+  if (tab === "EXEC") { renderExec(v); } else {
+    const items = F.filter((f) => f.domain === tab);
+    const subs = [...new Set(items.map((f) => f.subdomain))];
+    v.innerHTML = subs.map((s) => `<div class="subhead">${esc(s)}</div>` + items.filter((f) => f.subdomain === s).map(card).join("")).join("");
+  }
+}
+boot();
+
+// Print = PDF: stack every tab's content into #print-view so File → Print →
+// Save as PDF yields the complete report, one section per page.
+window.addEventListener("beforeprint", () => {
+  const pv = document.getElementById("print-view");
+  pv.replaceChildren();
+  const hasInvP = REPORT.inventory && Object.values(REPORT.inventory).some((a) => a && a.length);
+  const renderers = { SCORE: renderScorecard, MATRIX: renderMatrix, ...(hasInvP ? { INVENTORY: renderInventory } : {}), ...(DELTA && DELTA.items?.length ? { DELTA: renderDelta } : {}) };
+  const sections = ["SCORE", "MATRIX", "EXEC", ...(hasInvP ? ["INVENTORY"] : []), ...(DELTA && DELTA.items?.length ? ["DELTA"] : []), ...new Set(F.map((f) => f.domain))];
+  for (const t of sections) {
+    const sec = document.createElement("div");
+    sec.className = "print-section";
+    const h = document.createElement("h2");
+    h.textContent = t === "SCORE" ? "Scorecard" : t === "MATRIX" ? "Priority Matrix" : t === "EXEC" ? "Executive Summary" : t === "INVENTORY" ? "Inventory" : t === "DELTA" ? "Delta" : (REPORT.domains[t] || t);
+    h.style.cssText = "font-size:18px;color:#0f172a;margin:8px 0";
+    sec.appendChild(h);
+    const body = document.createElement("div");
+    if (renderers[t]) renderers[t](body);
+    else if (t === "EXEC") {
+      renderExec(body);
+    } else {
+      body.innerHTML = F.filter((f) => f.domain === t).map(card).join("");
+    }
+    sec.appendChild(body);
+    pv.appendChild(sec);
+  }
+});
+window.addEventListener("afterprint", () => document.getElementById("print-view").replaceChildren());
+
+// App-preview path: the orgspark page loads this template in a sandboxed
+// iframe and posts the run's data. Harmless in the downloaded artifact.
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (d && d.type === "orgspark-report" && d.report) {
+    REPORT = d.report;
+    SCORECARD = d.scorecard ?? { domains: {}, metrics: [] };
+    DELTA = d.delta ?? null;
+    boot();
+  }
+});
+</script>
+</body>
+</html>

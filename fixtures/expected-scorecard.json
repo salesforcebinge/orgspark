@@ -1,0 +1,260 @@
+{
+  "org": "ACME-PROD",
+  "generated": "2026-07-24T00:00:00Z",
+  "summary": {
+    "green": 1,
+    "amber": 3,
+    "red": 2,
+    "no-data": 15,
+    "not-assessed": 2
+  },
+  "metrics": [
+    {
+      "id": "system_admins",
+      "label": "System Administrators",
+      "domain": "SV",
+      "unit": "admins",
+      "value": 15,
+      "status": "amber",
+      "why": "Excess full admins widen the blast radius; prefer least-privilege via Permission Set Groups.",
+      "evidence_count": 1
+    },
+    {
+      "id": "mfa_enforced",
+      "label": "MFA enforced for all users",
+      "domain": "SV",
+      "unit": null,
+      "value": false,
+      "status": "red",
+      "why": "MFA is a Salesforce requirement — any gap is red.",
+      "evidence_count": 1
+    },
+    {
+      "id": "health_check_score",
+      "label": "Security Health Check score (%)",
+      "domain": "SV",
+      "unit": "%",
+      "value": 72,
+      "status": "amber",
+      "why": "Salesforce's own baseline; below 80% warrants review.",
+      "evidence_count": 1
+    },
+    {
+      "id": "external_owd_public_rw",
+      "label": "Objects with external OWD Public Read/Write",
+      "domain": "SV",
+      "unit": "objects",
+      "value": null,
+      "status": "no-data",
+      "why": "External Public R/W exposes data broadly; any instance is worth a look.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "overdue_release_updates",
+      "label": "Overdue Release Updates",
+      "domain": "SV",
+      "unit": "updates",
+      "value": null,
+      "status": "no-data",
+      "why": "Overdue release updates accrue risk and forced-enablement surprises.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "unused_custom_fields_pct",
+      "label": "Custom fields unused (%)",
+      "domain": "DM",
+      "unit": "%",
+      "value": null,
+      "status": "no-data",
+      "why": "High unused-field ratio = metadata bloat, slower orgs, harder maintenance.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "duplicate_rate_pct",
+      "label": "Likely-duplicate record rate (%)",
+      "domain": "DM",
+      "unit": "%",
+      "value": null,
+      "status": "no-data",
+      "why": "Duplicates corrupt reporting and matching.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "apex_test_coverage_pct",
+      "label": "Apex test coverage (%)",
+      "domain": "CD",
+      "unit": "%",
+      "value": 68,
+      "status": "red",
+      "why": "75% is the deploy floor; healthy orgs sit well above it — with real assertions.",
+      "evidence_count": 1
+    },
+    {
+      "id": "code_violations",
+      "label": "Code-analysis violations",
+      "domain": "CD",
+      "unit": "instances",
+      "value": 3,
+      "status": "green",
+      "why": "Volume proxy for code debt. TUNE to org size — a large codebase shifts these lines.",
+      "evidence_count": 3
+    },
+    {
+      "id": "soql_dml_in_loops",
+      "label": "SOQL/DML in loops",
+      "domain": "CD",
+      "unit": "instances",
+      "value": 2,
+      "status": "amber",
+      "why": "Governor-limit failures at scale; even one is worth fixing.",
+      "evidence_count": 2
+    },
+    {
+      "id": "workflows_to_convert",
+      "label": "Active Workflow Rules (to migrate to Flow)",
+      "domain": "CD",
+      "unit": "rules",
+      "value": null,
+      "status": "no-data",
+      "why": "Workflow/PB are retired paths — plan Flow migration.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "source_control_present",
+      "label": "Source control / CI-CD in use",
+      "domain": "SG",
+      "unit": null,
+      "value": null,
+      "status": "no-data",
+      "why": "No source control = untracked changes = the top governance risk.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "stale_reports",
+      "label": "Reports not viewed in 12 months",
+      "domain": "AD",
+      "unit": "reports",
+      "value": null,
+      "status": "no-data",
+      "why": "Clutter and adoption noise; archive after owner confirmation.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "apex_cpu_limit_events_week",
+      "label": "Apex CPU-limit events / week",
+      "domain": "PS",
+      "unit": "events/wk",
+      "value": null,
+      "status": "not-assessed",
+      "why": "Runtime signal — report as 'not assessed' unless Event Monitoring (or pasted ApexGuru) is supplied.",
+      "evidence_count": 0,
+      "note": "needs event-monitoring — not supplied this run"
+    },
+    {
+      "id": "slow_apis",
+      "label": "DML/Query APIs over SLA (>5s / >10s)",
+      "domain": "PS",
+      "unit": "APIs",
+      "value": null,
+      "status": "not-assessed",
+      "why": "Runtime latency signal — needs Event Monitoring; otherwise 'not assessed'.",
+      "evidence_count": 0,
+      "note": "needs event-monitoring — not supplied this run"
+    },
+    {
+      "id": "stale_users",
+      "label": "Stale / never-logged-in users",
+      "domain": "SV",
+      "unit": "users",
+      "value": null,
+      "status": "no-data",
+      "why": "Active accounts nobody uses are attack surface and license spend. 180d = practitioner default (no official number) - tune to org size.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "role_depth",
+      "label": "Role hierarchy depth",
+      "domain": "SV",
+      "unit": "levels",
+      "value": null,
+      "status": "no-data",
+      "why": "Salesforce guidance keeps the hierarchy at ~10 levels or fewer; deep trees slow sharing recalcs.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "unused_license_seats",
+      "label": "Unused license seats",
+      "domain": "SG",
+      "unit": "seats",
+      "value": null,
+      "status": "no-data",
+      "why": "Seats owned minus assigned, user + permission-set licenses. The invisible bill.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "setup_churn",
+      "label": "Setup changes (audit window)",
+      "domain": "SG",
+      "unit": "changes",
+      "value": null,
+      "status": "no-data",
+      "why": "High config churn in the retained audit window suggests weak release discipline. 2000 = query cap.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "bloated_objects",
+      "label": "Objects with 100+ custom fields",
+      "domain": "DM",
+      "unit": "objects",
+      "value": null,
+      "status": "no-data",
+      "why": "Field sprawl is the data-model smell users feel first (layouts, reports, confusion).",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "inactive_flows",
+      "label": "Draft / obsolete flows shipped",
+      "domain": "CD",
+      "unit": "flows",
+      "value": null,
+      "status": "no-data",
+      "why": "Dead automation left in the org - cleanup debt and reviewer confusion.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "api_usage_pct",
+      "label": "Daily API requests used",
+      "domain": "PS",
+      "unit": "%",
+      "value": null,
+      "status": "no-data",
+      "why": "Headroom on the 24h API limit - a soft limit: sustained overage triggers 403 REQUEST_LIMIT_EXCEEDED. Salesforce's own example alert tiers: 50/80/90%.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    },
+    {
+      "id": "data_storage_pct",
+      "label": "Data storage used",
+      "domain": "DM",
+      "unit": "%",
+      "value": null,
+      "status": "no-data",
+      "why": "Production keeps running past 100% but performance degrades (sandboxes hard-block) - archive before red.",
+      "evidence_count": 0,
+      "note": "no signal fed this metric"
+    }
+  ]
+}

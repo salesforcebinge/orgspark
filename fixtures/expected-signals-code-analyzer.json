@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "org": "ACME-PROD",
+    "generated": "2026-07-22T14:39:29.065763+00:00",
+    "orgscope_version": "0.1",
+    "sources": [
+      "code-analyzer"
+    ]
+  },
+  "signals": [
+    {
+      "id": "SIG-CA-0001",
+      "domain": "CD",
+      "subdomain": "CD-02",
+      "type": "apex_violation",
+      "title": "Empty catch block swallows exceptions",
+      "detail": "Avoid empty catch blocks in AccountService.handleUpdate().",
+      "metric": {
+        "value": 1,
+        "unit": "occurrences"
+      },
+      "raw_severity": "medium",
+      "evidence": {
+        "source": "code-analyzer",
+        "artifact": "code-analyzer.sarif.json",
+        "ref": "force-app/main/default/classes/AccountService.cls:142",
+        "rule": "EmptyCatchBlock"
+      }
+    },
+    {
+      "id": "SIG-CA-0002",
+      "domain": "SV",
+      "subdomain": "SV-04",
+      "type": "security_violation",
+      "title": "Missing CRUD/FLS check before DML",
+      "detail": "Validate CRUD permission before SOQL on Contact.",
+      "metric": {
+        "value": 1,
+        "unit": "occurrences"
+      },
+      "raw_severity": "high",
+      "evidence": {
+        "source": "code-analyzer",
+        "artifact": "code-analyzer.sarif.json",
+        "ref": "force-app/main/default/classes/ContactSelector.cls:58",
+        "rule": "ApexCRUDViolation"
+      }
+    },
+    {
+      "id": "SIG-CA-0003",
+      "domain": "PS",
+      "subdomain": "PS-02",
+      "type": "performance_violation",
+      "title": "SOQL/DML inside a loop risks governor limits",
+      "detail": "SOQL query inside for-loop over Opportunities.",
+      "metric": {
+        "value": 1,
+        "unit": "occurrences"
+      },
+      "raw_severity": "high",
+      "evidence": {
+        "source": "code-analyzer",
+        "artifact": "code-analyzer.sarif.json",
+        "ref": "force-app/main/default/classes/OppRollup.cls:203",
+        "rule": "OperationWithLimitsInLoop"
+      }
+    },
+    {
+      "id": "SIG-CA-0004",
+      "domain": "CD",
+      "subdomain": "CD-03",
+      "type": "test_quality",
+      "title": "Test method has no assertions",
+      "detail": "Test method testCreate() contains no System.assert calls.",
+      "metric": {
+        "value": 1,
+        "unit": "occurrences"
+      },
+      "raw_severity": "medium",
+      "evidence": {
+        "source": "code-analyzer",
+        "artifact": "code-analyzer.sarif.json",
+        "ref": "force-app/main/default/classes/AccountServiceTest.cls:17",
+        "rule": "ApexUnitTestClassShouldHaveAsserts"
+      }
+    }
+  ]
+}

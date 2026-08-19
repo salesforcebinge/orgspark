@@ -1,0 +1,8 @@
+category,name,detail,severity,location
+Field Usage,Account.Legacy_Code__c,No records populated in >12 months across 48,000 Accounts,medium,Account.Legacy_Code__c
+Data Quality,Duplicate Contacts,"~3,200 likely-duplicate Contacts by email",high,Contact
+API Version,Deprecated API versions,14 Apex classes on API v38 or lower,medium,Apex
+Automation,Overlapping automation,Account has 3 Workflows + 2 Process Builders + 4 Flows on update,high,Account
+Permission Set,Profile-based permissions,Permissions granted on 22 profiles instead of Permission Set Groups,medium,Setup
+Dashboard,Stale dashboards,17 dashboards not viewed in >6 months,low,Analytics
+Sharing,Overly open OWD,Opportunity OWD is Public Read/Write,high,Setup

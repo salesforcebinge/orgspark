@@ -1,0 +1,6 @@
+QualifiedApiName,InternalSharingModel,ExternalSharingModel
+Account,Private,Private
+Contact,Read,Private
+Vault__c,ReadWrite,Private
+Portal__c,Read,ReadWrite
+Community__c,ReadWrite,ReadWrite

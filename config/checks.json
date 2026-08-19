@@ -1,0 +1,795 @@
+{
+  "version": "0.3",
+  "checks": [
+    {
+      "id": "SV-01",
+      "domain": "SV",
+      "subdomain": "SV-07",
+      "title": "Security Health Check score low",
+      "detects": "Security Health Check score below baseline (good vs review threshold).",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SV-02",
+      "domain": "SV",
+      "subdomain": "SV-03",
+      "title": "External OWD Public Read/Write",
+      "detects": "Objects whose external org-wide default is Public Read or Public Read/Write.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "SV-03",
+      "domain": "SV",
+      "subdomain": "SV-03",
+      "title": "Sharing rules to all users",
+      "detects": "Sharing rules granting access to All Internal Users or All External Users.",
+      "source": "orgcheck",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "SV-04",
+      "domain": "SV",
+      "subdomain": "SV-03",
+      "title": "Multi-entity sharing separation not enforced",
+      "detects": "OWD/role/sharing model does not separate distinct legal entities or business units sharing one org.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "SV-05",
+      "domain": "SV",
+      "subdomain": "SV-03",
+      "title": "Dormant roles in hierarchy",
+      "detects": "Roles with no assigned active users - cruft that obscures the sharing model.",
+      "source": "orgcheck",
+      "mode": "agentic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "SV-06",
+      "domain": "SV",
+      "subdomain": "SV-03",
+      "title": "Manual sharing overused",
+      "detects": "Heavy manual/Apex sharing used as a substitute for a proper declarative sharing model.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SV-07",
+      "domain": "SV",
+      "subdomain": "SV-04",
+      "title": "Sensitive fields exposed via FLS",
+      "detects": "Pricing/financial/PII fields readable or editable by personas that should not have them.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "SV-08",
+      "domain": "SV",
+      "subdomain": "SV-04",
+      "title": "Apex without sharing enforcement",
+      "detects": "Apex running 'without sharing' (or unspecified) with no documented justification.",
+      "source": "code-analyzer",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "SV-09",
+      "domain": "SV",
+      "subdomain": "SV-02",
+      "title": "Profile sprawl / duplicates",
+      "detects": "Many near-duplicate profiles instead of Permission Set Groups; drift risk.",
+      "source": "orgcheck",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SV-10",
+      "domain": "SV",
+      "subdomain": "SV-02",
+      "title": "Excess System Administrators",
+      "detects": "More full System Administrators than the org needs - blast-radius risk.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SV-11",
+      "domain": "SV",
+      "subdomain": "SV-01",
+      "title": "MFA not enforced",
+      "detects": "MFA not enforced for all interactive logins (a Salesforce requirement).",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "SV-12",
+      "domain": "SV",
+      "subdomain": "SV-01",
+      "title": "Weak session security",
+      "detects": "Loose session timeout, no IP restrictions, or high-privilege sessions without step-up.",
+      "source": "orgcheck",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SV-13",
+      "domain": "SV",
+      "subdomain": "SV-03",
+      "title": "Integration user on admin profile",
+      "detects": "Integration/API users on System Administrator instead of a least-privilege Integration profile.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "SV-14",
+      "domain": "SV",
+      "subdomain": "SV-05",
+      "title": "Guest user over-permissioned",
+      "detects": "Experience Cloud Guest User with object/field/Apex access beyond what the site needs.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "SV-15",
+      "domain": "SV",
+      "subdomain": "SV-07",
+      "title": "Overdue Release Updates",
+      "detects": "Platform Release Updates past their auto-enforcement date - forced-enablement surprises.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-01",
+      "domain": "CD",
+      "subdomain": "CD-01",
+      "title": "Deprecated automation still active",
+      "detects": "Active Workflow Rules or Process Builders - retired paths that should migrate to Flow.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-02",
+      "domain": "CD",
+      "subdomain": "CD-01",
+      "title": "Overlapping automation on one object",
+      "detects": "Multiple automations (flows/PB/WF/triggers) on the same object+event - order-of-execution risk.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "CD-03",
+      "domain": "CD",
+      "subdomain": "CD-01",
+      "title": "Flow missing fault path",
+      "detects": "Flows with DML and no fault connector - silent production failures.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "CD-04",
+      "domain": "CD",
+      "subdomain": "CD-01",
+      "title": "Before-save work done after-save",
+      "detects": "Same-record field updates in an after-save flow/trigger, forcing an extra DML/re-query.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-05",
+      "domain": "CD",
+      "subdomain": "CD-01",
+      "title": "Recursive automation",
+      "detects": "Trigger/flow patterns that re-fire without a recursion guard.",
+      "source": "code-analyzer",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-06",
+      "domain": "CD",
+      "subdomain": "CD-04",
+      "title": "Orphaned managed-package metadata",
+      "detects": "Live references to a managed-package namespace whose package is NOT installed - breaks at runtime.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "CD-07",
+      "domain": "CD",
+      "subdomain": "CD-04",
+      "title": "Stale API-name references",
+      "detects": "Flows/Apex referencing SObject/field API names that no longer exist in EntityDefinition (renamed/removed).",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "CD-08",
+      "domain": "CD",
+      "subdomain": "CD-02",
+      "title": "SOQL/DML inside loops",
+      "detects": "Query or DML statements inside loops - governor-limit failure at volume.",
+      "source": "code-analyzer",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "CD-09",
+      "domain": "CD",
+      "subdomain": "CD-02",
+      "title": "Triggers not bulkified",
+      "detects": "Trigger logic assuming single records - fails on batch/API loads.",
+      "source": "code-analyzer",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "CD-10",
+      "domain": "CD",
+      "subdomain": "CD-02",
+      "title": "Multiple triggers per object",
+      "detects": "More than one trigger on the same object instead of a single handler - unpredictable order.",
+      "source": "code-analyzer",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-11",
+      "domain": "CD",
+      "subdomain": "CD-02",
+      "title": "Hardcoded IDs",
+      "detects": "Record Type/Profile/Queue/User IDs hardcoded in Apex or flows - silent deploy failures across orgs.",
+      "source": "code-analyzer",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "CD-12",
+      "domain": "CD",
+      "subdomain": "CD-02",
+      "title": "Empty catch blocks",
+      "detects": "Catch blocks that swallow exceptions with no handling/logging - errors disappear.",
+      "source": "code-analyzer",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-13",
+      "domain": "CD",
+      "subdomain": "CD-02",
+      "title": "Async Apex misuse",
+      "detects": "Incorrect future/queueable/batch/schedulable patterns (chaining limits, callout rules, non-idempotent batch).",
+      "source": "code-analyzer",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-14",
+      "domain": "CD",
+      "subdomain": "CD-03",
+      "title": "Low test coverage",
+      "detects": "Apex classes at 0% or below the 75% deploy floor.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "CD-15",
+      "domain": "CD",
+      "subdomain": "CD-03",
+      "title": "Tests without assertions",
+      "detects": "Test methods that exercise code but assert nothing - coverage without validation.",
+      "source": "code-analyzer",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-16",
+      "domain": "CD",
+      "subdomain": "CD-03",
+      "title": "SeeAllData=true tests",
+      "detects": "@isTest(SeeAllData=true) - brittle tests coupled to org data.",
+      "source": "code-analyzer",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-17",
+      "domain": "CD",
+      "subdomain": "CD-05",
+      "title": "API version lag",
+      "detects": "Apex/flows on old API versions - future-compatibility and behaviour drift.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-18",
+      "domain": "CD",
+      "subdomain": "CD-04",
+      "title": "Oversized / unused static resources",
+      "detects": "Static resources over ~5 MB, or unused resources consuming storage.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "CD-19",
+      "domain": "CD",
+      "subdomain": "CD-02",
+      "title": "Vulnerable JS libraries",
+      "detects": "Bundled JS libraries with known CVEs in LWC/static resources.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-20",
+      "domain": "CD",
+      "subdomain": "CD-05",
+      "title": "One layout across many record types",
+      "detects": "A single page layout assigned to multiple record types - lost RT differentiation.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "PS-01",
+      "domain": "PS",
+      "subdomain": "PS-02",
+      "title": "Apex CPU-limit events",
+      "detects": "Runtime Apex CPU-time-exceeded events (P95 over threshold).",
+      "source": "event-monitoring",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "PS-02",
+      "domain": "PS",
+      "subdomain": "PS-01",
+      "title": "Slow SOQL / API over SLA",
+      "detects": "DML APIs over 5s / Query APIs over 10s at P95; slow non-selective SOQL at runtime.",
+      "source": "event-monitoring",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "PS-03",
+      "domain": "PS",
+      "subdomain": "PS-02",
+      "title": "Governor-limit breach events",
+      "detects": "Runtime breaches: SOQL rows, heap, CPU, DML rows - any non-zero warrants investigation.",
+      "source": "event-monitoring",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "PS-04",
+      "domain": "PS",
+      "subdomain": "PS-02",
+      "title": "Ownership skew",
+      "detects": "Records heavily concentrated on few owners (e.g. over 10k/user) - sharing recalculation + LDV risk.",
+      "source": "orgcheck",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "PS-05",
+      "domain": "PS",
+      "subdomain": "PS-03",
+      "title": "Long-running triggers",
+      "detects": "Triggers whose runtime is disproportionate - perf and limit risk.",
+      "source": "event-monitoring",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "PS-06",
+      "domain": "PS",
+      "subdomain": "PS-04",
+      "title": "Async job collision risk",
+      "detects": "Overlapping batch/queueable schedules contending for the same records or flex-queue slots.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "IA-01",
+      "domain": "IA",
+      "subdomain": "IA-01",
+      "title": "Wrong sync/async pattern",
+      "detects": "Synchronous callouts where async/event-driven is needed for the data volume/SLA (or vice versa).",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "IA-02",
+      "domain": "IA",
+      "subdomain": "IA-04",
+      "title": "Point-to-point where middleware fits",
+      "detects": "Direct P2P integrations proliferating instead of a middleware/integration layer - tight coupling.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "IA-03",
+      "domain": "IA",
+      "subdomain": "IA-02",
+      "title": "Hardcoded endpoints/credentials",
+      "detects": "External endpoints or secrets hardcoded instead of Named Credentials / protected custom metadata.",
+      "source": "code-analyzer",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "IA-04",
+      "domain": "IA",
+      "subdomain": "IA-03",
+      "title": "Broad Connected App OAuth scopes",
+      "detects": "Connected Apps granted wider OAuth scopes than needed (e.g. full) - token blast radius.",
+      "source": "orgcheck",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "IA-05",
+      "domain": "IA",
+      "subdomain": "IA-05",
+      "title": "Deprecated API versions",
+      "detects": "Apex classes/integrations on old API versions at risk of retirement.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "IA-06",
+      "domain": "IA",
+      "subdomain": "IA-01",
+      "title": "Non-idempotent integrations",
+      "detects": "Inbound integrations that create duplicates on safe re-run (no upsert/external-id key).",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "IA-07",
+      "domain": "IA",
+      "subdomain": "IA-01",
+      "title": "Missing error handling / retry",
+      "detects": "Integrations without retry/dead-letter handling - silent data loss on transient failure.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "IA-08",
+      "domain": "IA",
+      "subdomain": "IA-01",
+      "title": "Platform Event / CDC replay risk",
+      "detects": "Subscribers exceeding capacity or relying on replay beyond the retention window.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "IA-09",
+      "domain": "IA",
+      "subdomain": "IA-04",
+      "title": "Unowned / orphaned integration",
+      "detects": "Custom integration with no current owner (e.g. after a partner exit) - unmaintainable, undocumented.",
+      "source": "manual",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "DM-01",
+      "domain": "DM",
+      "subdomain": "DM-01",
+      "title": "Wrong relationship type",
+      "detects": "Lookup where master-detail is warranted (or vice versa) given roll-up/sharing needs.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "DM-02",
+      "domain": "DM",
+      "subdomain": "DM-02",
+      "title": "Unused custom fields",
+      "detects": "Custom fields unpopulated over a long window - metadata bloat, slower orgs.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "DM-03",
+      "domain": "DM",
+      "subdomain": "DM-03",
+      "title": "Duplicate records / no dedupe rules",
+      "detects": "High likely-duplicate rate and/or missing duplicate + matching rules on key objects.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "DM-04",
+      "domain": "DM",
+      "subdomain": "DM-04",
+      "title": "Large data volume anti-patterns",
+      "detects": "Overly wide objects, non-selective SOQL, or LDV objects without indexing/archiving strategy.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "DM-05",
+      "domain": "DM",
+      "subdomain": "DM-01",
+      "title": "Rollup summary overuse",
+      "detects": "Deep/expensive roll-up summary chains that strain saves at volume.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "DM-06",
+      "domain": "DM",
+      "subdomain": "DM-05",
+      "title": "Record type / layout sprawl",
+      "detects": "Excess record types and page layouts beyond what the process needs.",
+      "source": "orgcheck",
+      "mode": "agentic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "DM-07",
+      "domain": "DM",
+      "subdomain": "DM-01",
+      "title": "Multi-currency / multi-language complexity",
+      "detects": "Multi-currency or multi-language config present without the model/testing to support it cleanly.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "SG-01",
+      "domain": "SG",
+      "subdomain": "SG-02",
+      "title": "No source control / CI-CD",
+      "detects": "No version control or deployment pipeline - untracked changes, the top governance risk.",
+      "source": "manual",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "SG-02",
+      "domain": "SG",
+      "subdomain": "SG-03",
+      "title": "No sandbox strategy",
+      "detects": "Dev and integration-test happening in the same sandbox - no separation of concerns.",
+      "source": "manual",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SG-03",
+      "domain": "SG",
+      "subdomain": "SG-05",
+      "title": "Metadata undocumented",
+      "detects": "Fields/classes/flows lacking descriptions; no design/standards doc - knowledge lives in heads.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "SG-04",
+      "domain": "SG",
+      "subdomain": "SG-04",
+      "title": "No backup / archiving strategy",
+      "detects": "No data backup/recovery or archiving plan - compliance and LDV exposure.",
+      "source": "manual",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SG-05",
+      "domain": "SG",
+      "subdomain": "SG-01",
+      "title": "Platform release compatibility unreviewed",
+      "detects": "Upcoming release impacts on flows, managed packages, and deprecated APIs not assessed.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "AI-01",
+      "domain": "AI",
+      "subdomain": "AI-04",
+      "title": "Data model not AI-ready",
+      "detects": "Poor data quality/relationships that would undermine grounding/retrieval for AI features.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "AI-02",
+      "domain": "AI",
+      "subdomain": "AI-02",
+      "title": "Trust Layer posture unset",
+      "detects": "Einstein Trust Layer masking/retention/audit not configured for planned AI use.",
+      "source": "metadata",
+      "mode": "agentic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "AD-01",
+      "domain": "AD",
+      "subdomain": "AD-04",
+      "title": "Stale reports/dashboards",
+      "detects": "Reports/dashboards unviewed over a long window - clutter, adoption noise.",
+      "source": "orgcheck",
+      "mode": "deterministic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "AD-02",
+      "domain": "AD",
+      "subdomain": "AD-02",
+      "title": "Licensed features unadopted",
+      "detects": "Paid features/licenses provisioned but unused - wasted spend, missed value.",
+      "source": "orgcheck",
+      "mode": "agentic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "SV-16",
+      "domain": "SV",
+      "subdomain": "SV-02",
+      "title": "Stale and never-logged-in users",
+      "detects": "Active users who never logged in or have not logged in for 180+ days - deprovisioning and attack-surface hygiene.",
+      "source": "query",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SV-17",
+      "domain": "SV",
+      "subdomain": "SV-07",
+      "title": "Security-sensitive setup churn",
+      "detects": "Setup Audit Trail entries touching profiles, permissions, sharing, certificates or connected/external client apps - unreviewed security config drift.",
+      "source": "query",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SV-18",
+      "domain": "SV",
+      "subdomain": "SV-03",
+      "title": "Role hierarchy too deep",
+      "detects": "Role hierarchy depth beyond the recommended ~10 levels - sharing recalculation cost and maintainability.",
+      "source": "query",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SG-06",
+      "domain": "SG",
+      "subdomain": "SG-01",
+      "title": "User-license seats unused",
+      "detects": "Active user licenses with low utilisation - seats paid for but not assigned (the invisible bill).",
+      "source": "query",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "SG-07",
+      "domain": "SG",
+      "subdomain": "SG-01",
+      "title": "Permission-set-license seats unused",
+      "detects": "Permission set licenses with unassigned seats - paid capability nobody holds.",
+      "source": "query",
+      "mode": "deterministic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "PS-07",
+      "domain": "PS",
+      "subdomain": "PS-02",
+      "title": "Org limits near capacity",
+      "detects": "API requests, data or file storage consuming most of their org limit - headroom risk before it becomes an outage.",
+      "source": "query",
+      "mode": "deterministic",
+      "severity_hint": "high"
+    },
+    {
+      "id": "DM-08",
+      "domain": "DM",
+      "subdomain": "DM-02",
+      "title": "Object field bloat",
+      "detects": "Objects carrying 100+ custom fields - page-layout sprawl, query cost, unclear data model ownership.",
+      "source": "query",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-21",
+      "domain": "CD",
+      "subdomain": "CD-01",
+      "title": "Inactive flow versions shipped",
+      "detects": "Flows whose latest retrieved version is Draft or Obsolete - dead automation kept in the org.",
+      "source": "metadata",
+      "mode": "deterministic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "CD-22",
+      "domain": "CD",
+      "subdomain": "CD-01",
+      "title": "Flow or formula complexity debt",
+      "detects": "Flows past the element/decision/subflow complexity lines or validation formulas past ~50 functions - unmaintainable automation.",
+      "source": "metadata",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-23",
+      "domain": "CD",
+      "subdomain": "CD-01",
+      "title": "Trigger without handler pattern",
+      "detects": "Triggers carrying inline logic instead of delegating to a handler class - untestable, ordering-fragile.",
+      "source": "metadata",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "CD-24",
+      "domain": "CD",
+      "subdomain": "CD-03",
+      "title": "Component test and legacy gaps",
+      "detects": "LWC bundles without Jest tests; Aura components still in service awaiting LWC migration.",
+      "source": "metadata",
+      "mode": "deterministic",
+      "severity_hint": "low"
+    },
+    {
+      "id": "AD-05",
+      "domain": "AD",
+      "subdomain": "AD-04",
+      "title": "Overloaded page layouts",
+      "detects": "Layouts carrying 100+ fields - the scroll-past debt end users face on every record.",
+      "source": "metadata",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    },
+    {
+      "id": "AD-06",
+      "domain": "AD",
+      "subdomain": "AD-04",
+      "title": "Validation-rule gauntlets",
+      "detects": "Objects where 10+ active validation rules fire on every save - screen-level friction.",
+      "source": "metadata",
+      "mode": "deterministic",
+      "severity_hint": "medium"
+    }
+  ]
+}

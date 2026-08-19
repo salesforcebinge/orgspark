@@ -1,0 +1,3 @@
+CronJobDetail.Name,State,NextFireTime
+Weekly Digest,WAITING,2026-08-25T06:00:00.000Z
+Broken Sync Job,ERROR,

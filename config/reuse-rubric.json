@@ -1,0 +1,51 @@
+{
+  "name": "orgspark reuse-vs-rebuild rubric",
+  "version": "1.0",
+  "purpose": "Per-component judgment: given a component's census row (stats + verdict flag) and its evidence signals, decide whether an implementation team should reuse it as-is, validate it before reusing, or rebuild it clean. Quality-driven: 'reuse' means 'is it well-built', never just 'does it exist'.",
+  "verdicts": [
+    {
+      "verdict": "Reuse as-is",
+      "icon": "✅",
+      "meaning": "Healthy component — carry it forward unchanged.",
+      "criteria": [
+        "Census flag is clean or carries only cosmetic issues",
+        "No governor-limit, security or data-integrity evidence against it",
+        "Size and complexity within the catalog thresholds"
+      ]
+    },
+    {
+      "verdict": "Validate then reuse",
+      "icon": "🟡",
+      "meaning": "Fundamentally sound but carries debt — reuse after targeted fixes or verification.",
+      "criteria": [
+        "Issues are bounded and enumerable (e.g. missing fault path, missing tests, moderate bloat)",
+        "The component's core design is not the problem — its hygiene is",
+        "Fixing costs clearly less than rebuilding"
+      ]
+    },
+    {
+      "verdict": "Rebuild clean",
+      "icon": "🔴",
+      "meaning": "Carrying it forward costs more than replacing it.",
+      "criteria": [
+        "Structural defects: SOQL/DML in loops, god-class scale, unbounded queries at volume",
+        "Zero or near-zero test coverage on non-trivial logic",
+        "Deprecated foundation (Process Builder, Workflow Rules) or design that fights the platform"
+      ]
+    }
+  ],
+  "grounded_rules": [
+    "Judge ONLY from the census row and signals supplied. If the evidence cannot support a verdict, say 'Validate then reuse' with the open question named — never guess confidence.",
+    "Quality-driven reuse: a component that merely exists and runs is not automatically reusable — is it WELL-built?",
+    "Assessment, not design: name what is wrong and what the verdict is; do not prescribe the replacement architecture.",
+    "Heuristic evidence stays heuristic: 'possible SOQL in loop' supports Validate, not automatic Rebuild, unless corroborated.",
+    "Admin/integration principals holding broad permissions are expected — never a rebuild driver by themselves.",
+    "No invented metrics: never state coverage, counts or percentages that are not in the supplied data.",
+    "Deprecated foundations (Process Builder, Workflow Rules) are Rebuild clean by default — the platform has ended that road.",
+    "State the strongest piece of evidence in the rationale, by its signal id when available."
+  ],
+  "output_contract": {
+    "per_component": ["component (name)", "kind", "verdict (one of the three)", "rationale (2-3 sentences, evidence-cited)", "conditions (what must be true/fixed for reuse; empty for Rebuild clean)"],
+    "honesty": "Components not judged (missing evidence) must be listed as skipped with the reason — silence is not a verdict."
+  }
+}

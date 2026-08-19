@@ -1,0 +1,9 @@
+Action,Section,CreatedDate,Display
+changedValidationActive,Validation Rules,2026-08-19T00:00:00.000Z,Activated VR on Case
+createdWorkflowRule,Workflow Rule,2026-08-19T00:00:00.000Z,New WF on Account
+changedPageLayout,Page Layout,2026-08-19T00:00:00.000Z,Edited Mega Layout
+createdCustomField,Customize Cases,2026-08-19T00:00:00.000Z,Added field
+insecureCert,Certificate and Key Management,2026-08-19T00:00:00.000Z,Cert changed
+loginAs,Manage Users,2026-08-19T00:00:00.000Z,Login as
+deployedChangeSet,Deploy,2026-08-19T00:00:00.000Z,Deployed CS-104
+deployedChangeSet,Deploy,2026-08-19T00:00:00.000Z,Deployed CS-105

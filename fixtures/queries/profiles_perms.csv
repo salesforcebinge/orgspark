@@ -1,0 +1,5 @@
+Id,Name,PermissionsModifyAllData,PermissionsViewAllData,PermissionsManageUsers,PermissionsCustomizeApplication,PermissionsAuthorApex
+P1,System Administrator,true,true,true,true,true
+P2,Sales Rep,false,false,false,false,false
+P3,Read_Only_Support,true,false,false,false,false
+P4,Old_Custom_Profile,false,false,false,false,false

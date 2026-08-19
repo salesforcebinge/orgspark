@@ -1,0 +1,3 @@
+SiteName,EndpointUrl
+LegacyERP,http://erp.legacy.example.com
+PaymentsHTTPS,https://pay.example.com

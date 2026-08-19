@@ -1,0 +1,145 @@
+{
+  "meta": {
+    "org": "ACME-PROD",
+    "generated": "2026-08-16T11:19:45.328216+00:00",
+    "orgscope_version": "0.1",
+    "sources": [
+      "orgcheck"
+    ]
+  },
+  "signals": [
+    {
+      "id": "SIG-OC-0001",
+      "domain": "DM",
+      "subdomain": "DM-02",
+      "type": "unused_field",
+      "title": "Account.Legacy_Code__c",
+      "detail": "No records populated in >12 months across 48",
+      "metric": {
+        "value": 1,
+        "unit": "items"
+      },
+      "raw_severity": "medium",
+      "evidence": {
+        "source": "orgcheck",
+        "artifact": "sample-orgcheck.csv",
+        "ref": "medium",
+        "rule": "Field Usage"
+      }
+    },
+    {
+      "id": "SIG-OC-0002",
+      "domain": "DM",
+      "subdomain": "DM-03",
+      "type": "data_quality",
+      "title": "Duplicate Contacts",
+      "detail": "~3,200 likely-duplicate Contacts by email",
+      "metric": {
+        "value": 1,
+        "unit": "items"
+      },
+      "raw_severity": "high",
+      "evidence": {
+        "source": "orgcheck",
+        "artifact": "sample-orgcheck.csv",
+        "ref": "Contact",
+        "rule": "Data Quality"
+      }
+    },
+    {
+      "id": "SIG-OC-0003",
+      "domain": "IA",
+      "subdomain": "IA-05",
+      "type": "api_version_debt",
+      "title": "Deprecated API versions",
+      "detail": "14 Apex classes on API v38 or lower",
+      "metric": {
+        "value": 1,
+        "unit": "items"
+      },
+      "raw_severity": "medium",
+      "evidence": {
+        "source": "orgcheck",
+        "artifact": "sample-orgcheck.csv",
+        "ref": "Apex",
+        "rule": "API Version"
+      }
+    },
+    {
+      "id": "SIG-OC-0004",
+      "domain": "CD",
+      "subdomain": "CD-01",
+      "type": "automation_debt",
+      "title": "Overlapping automation",
+      "detail": "Account has 3 Workflows + 2 Process Builders + 4 Flows on update",
+      "metric": {
+        "value": 1,
+        "unit": "items"
+      },
+      "raw_severity": "high",
+      "evidence": {
+        "source": "orgcheck",
+        "artifact": "sample-orgcheck.csv",
+        "ref": "Account",
+        "rule": "Automation"
+      }
+    },
+    {
+      "id": "SIG-OC-0005",
+      "domain": "SV",
+      "subdomain": "SV-02",
+      "type": "permission_model",
+      "title": "Profile-based permissions",
+      "detail": "Permissions granted on 22 profiles instead of Permission Set Groups",
+      "metric": {
+        "value": 1,
+        "unit": "items"
+      },
+      "raw_severity": "medium",
+      "evidence": {
+        "source": "orgcheck",
+        "artifact": "sample-orgcheck.csv",
+        "ref": "Setup",
+        "rule": "Permission Set"
+      }
+    },
+    {
+      "id": "SIG-OC-0006",
+      "domain": "AD",
+      "subdomain": "AD-04",
+      "type": "stale_reporting",
+      "title": "Stale dashboards",
+      "detail": "17 dashboards not viewed in >6 months",
+      "metric": {
+        "value": 1,
+        "unit": "items"
+      },
+      "raw_severity": "low",
+      "evidence": {
+        "source": "orgcheck",
+        "artifact": "sample-orgcheck.csv",
+        "ref": "Analytics",
+        "rule": "Dashboard"
+      }
+    },
+    {
+      "id": "SIG-OC-0007",
+      "domain": "SV",
+      "subdomain": "SV-03",
+      "type": "sharing",
+      "title": "Overly open OWD",
+      "detail": "Opportunity OWD is Public Read/Write",
+      "metric": {
+        "value": 1,
+        "unit": "items"
+      },
+      "raw_severity": "high",
+      "evidence": {
+        "source": "orgcheck",
+        "artifact": "sample-orgcheck.csv",
+        "ref": "Setup",
+        "rule": "Sharing"
+      }
+    }
+  ]
+}

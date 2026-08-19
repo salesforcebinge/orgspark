@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+  <sharingCriteriaRules>
+    <fullName>All_Portal_Users_See_Cases</fullName>
+    <accessLevel>Edit</accessLevel>
+    <sharedTo><allCustomerPortalUsers></allCustomerPortalUsers></sharedTo>
+  </sharingCriteriaRules>
+  <sharingOwnerRules>
+    <fullName>Support_Team_Share</fullName>
+    <accessLevel>Read</accessLevel>
+    <sharedTo><group>Support_Team</group></sharedTo>
+  </sharingOwnerRules>
+</SharingRules>

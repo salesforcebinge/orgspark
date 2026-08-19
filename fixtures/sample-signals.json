@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "org": "ACME-PROD",
+    "generated": "2026-07-24T00:00:00Z",
+    "orgscope_version": "0.2",
+    "sources": ["code-analyzer", "orgcheck"]
+  },
+  "signals": [
+    { "id": "SIG-0001", "domain": "SV", "subdomain": "SV-02", "type": "system_admins",
+      "title": "System administrators", "metric": { "value": 15, "unit": "admins" },
+      "raw_severity": "medium", "evidence": { "source": "orgcheck", "artifact": "orgcheck.csv", "ref": "Permissions" } },
+    { "id": "SIG-0002", "domain": "SV", "subdomain": "SV-01", "type": "mfa_enforced",
+      "title": "MFA enforcement", "metric": { "value": false, "unit": "bool" },
+      "raw_severity": "high", "evidence": { "source": "orgcheck", "artifact": "orgcheck.csv", "ref": "Session Settings" } },
+    { "id": "SIG-0003", "domain": "SV", "subdomain": "SV-07", "type": "health_check_score",
+      "title": "Security Health Check score", "metric": { "value": 72, "unit": "%" },
+      "raw_severity": "medium", "evidence": { "source": "orgcheck", "artifact": "orgcheck.csv", "ref": "Health Check" } },
+    { "id": "SIG-0004", "domain": "CD", "subdomain": "CD-03", "type": "apex_test_coverage_pct",
+      "title": "Apex test coverage", "metric": { "value": 68, "unit": "%" },
+      "raw_severity": "high", "evidence": { "source": "orgcheck", "artifact": "orgcheck.csv", "ref": "Apex" } },
+    { "id": "SIG-0005", "domain": "CD", "subdomain": "CD-02", "type": "apex_violation",
+      "title": "Empty catch block", "metric": { "value": 1, "unit": "occurrences" },
+      "raw_severity": "medium", "evidence": { "source": "code-analyzer", "artifact": "results.sarif", "ref": "AccountService.cls:142", "rule": "EmptyCatchBlock" } },
+    { "id": "SIG-0006", "domain": "CD", "subdomain": "CD-02", "type": "apex_violation",
+      "title": "Unused local variable", "metric": { "value": 1, "unit": "occurrences" },
+      "raw_severity": "low", "evidence": { "source": "code-analyzer", "artifact": "results.sarif", "ref": "OppRollup.cls:88", "rule": "UnusedLocalVariable" } },
+    { "id": "SIG-0007", "domain": "CD", "subdomain": "CD-02", "type": "apex_violation",
+      "title": "Cyclomatic complexity high", "metric": { "value": 1, "unit": "occurrences" },
+      "raw_severity": "medium", "evidence": { "source": "code-analyzer", "artifact": "results.sarif", "ref": "QuoteEngine.cls:410", "rule": "CyclomaticComplexity" } },
+    { "id": "SIG-0008", "domain": "PS", "subdomain": "PS-02", "type": "performance_violation",
+      "title": "SOQL inside a loop", "metric": { "value": 1, "unit": "occurrences" },
+      "raw_severity": "high", "evidence": { "source": "code-analyzer", "artifact": "results.sarif", "ref": "OppRollup.cls:203", "rule": "OperationWithLimitsInLoop" } },
+    { "id": "SIG-0009", "domain": "PS", "subdomain": "PS-02", "type": "performance_violation",
+      "title": "DML inside a loop", "metric": { "value": 1, "unit": "occurrences" },
+      "raw_severity": "high", "evidence": { "source": "code-analyzer", "artifact": "results.sarif", "ref": "CaseHandler.cls:77", "rule": "OperationWithLimitsInLoop" } }
+  ]
+}

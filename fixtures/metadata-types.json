@@ -1,0 +1,58 @@
+{
+ "result": {
+  "metadataObjects": [
+   {
+    "xmlName": "ApexClass"
+   },
+   {
+    "xmlName": "ApexTrigger"
+   },
+   {
+    "xmlName": "Flow"
+   },
+   {
+    "xmlName": "Layout"
+   },
+   {
+    "xmlName": "Profile"
+   },
+   {
+    "xmlName": "PermissionSet"
+   },
+   {
+    "xmlName": "CustomObject"
+   },
+   {
+    "xmlName": "SharingRules"
+   },
+   {
+    "xmlName": "Bot"
+   },
+   {
+    "xmlName": "GenAiPlannerBundle"
+   },
+   {
+    "xmlName": "GenAiPlugin"
+   },
+   {
+    "xmlName": "GenAiFunction"
+   },
+   {
+    "xmlName": "OmniScript"
+   },
+   {
+    "xmlName": "DataRaptor"
+   },
+   {
+    "xmlName": "MilestoneType"
+   },
+   {
+    "xmlName": "Territory2"
+   },
+   {
+    "xmlName": "Document",
+    "inFolder": true
+   }
+  ]
+ }
+}

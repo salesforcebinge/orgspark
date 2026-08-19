@@ -1,0 +1,13 @@
+Id,Name,ParentRoleId
+R1,Level 1 Role,
+R2,Level 2 Role,R1
+R3,Level 3 Role,R2
+R4,Level 4 Role,R3
+R5,Level 5 Role,R4
+R6,Level 6 Role,R5
+R7,Level 7 Role,R6
+R8,Level 8 Role,R7
+R9,Level 9 Role,R8
+R10,Level 10 Role,R9
+R11,Level 11 Role,R10
+R12,Level 12 Role,R11

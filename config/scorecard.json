@@ -1,0 +1,297 @@
+{
+  "version": "0.2",
+  "metrics": [
+    {
+      "id": "system_admins",
+      "label": "System Administrators",
+      "domain": "SV",
+      "unit": "admins",
+      "rule": {
+        "worse": "higher",
+        "amber": 11,
+        "red": 21
+      },
+      "why": "Excess full admins widen the blast radius; prefer least-privilege via Permission Set Groups."
+    },
+    {
+      "id": "mfa_enforced",
+      "label": "MFA enforced for all users",
+      "domain": "SV",
+      "rule": {
+        "worse": "boolean"
+      },
+      "why": "MFA is a Salesforce requirement — any gap is red."
+    },
+    {
+      "id": "health_check_score",
+      "label": "Security Health Check score (%)",
+      "domain": "SV",
+      "unit": "%",
+      "rule": {
+        "worse": "lower",
+        "amber": 80,
+        "red": 60
+      },
+      "why": "Salesforce's own baseline; below 80% warrants review."
+    },
+    {
+      "id": "external_owd_public_rw",
+      "label": "Objects with external OWD Public Read/Write",
+      "domain": "SV",
+      "unit": "objects",
+      "rule": {
+        "worse": "higher",
+        "amber": 1,
+        "red": 3
+      },
+      "why": "External Public R/W exposes data broadly; any instance is worth a look."
+    },
+    {
+      "id": "overdue_release_updates",
+      "label": "Overdue Release Updates",
+      "domain": "SV",
+      "unit": "updates",
+      "rule": {
+        "worse": "higher",
+        "amber": 1,
+        "red": 5
+      },
+      "why": "Overdue release updates accrue risk and forced-enablement surprises."
+    },
+    {
+      "id": "unused_custom_fields_pct",
+      "label": "Custom fields unused (%)",
+      "domain": "DM",
+      "unit": "%",
+      "rule": {
+        "worse": "higher",
+        "amber": 20,
+        "red": 35
+      },
+      "why": "High unused-field ratio = metadata bloat, slower orgs, harder maintenance."
+    },
+    {
+      "id": "duplicate_rate_pct",
+      "label": "Likely-duplicate record rate (%)",
+      "domain": "DM",
+      "unit": "%",
+      "rule": {
+        "worse": "higher",
+        "amber": 5,
+        "red": 15
+      },
+      "why": "Duplicates corrupt reporting and matching."
+    },
+    {
+      "id": "apex_test_coverage_pct",
+      "label": "Apex test coverage (%)",
+      "domain": "CD",
+      "unit": "%",
+      "rule": {
+        "worse": "lower",
+        "amber": 85,
+        "red": 75
+      },
+      "why": "75% is the deploy floor; healthy orgs sit well above it — with real assertions."
+    },
+    {
+      "id": "code_violations",
+      "label": "Code-analysis violations",
+      "domain": "CD",
+      "unit": "instances",
+      "rule": {
+        "worse": "higher",
+        "amber": 100,
+        "red": 1000
+      },
+      "derive": {
+        "from": "apex_violation",
+        "agg": "count"
+      },
+      "why": "Volume proxy for code debt. TUNE to org size — a large codebase shifts these lines."
+    },
+    {
+      "id": "soql_dml_in_loops",
+      "label": "SOQL/DML in loops",
+      "domain": "CD",
+      "unit": "instances",
+      "rule": {
+        "worse": "higher",
+        "amber": 1,
+        "red": 5
+      },
+      "derive": {
+        "from": "performance_violation",
+        "agg": "count"
+      },
+      "why": "Governor-limit failures at scale; even one is worth fixing."
+    },
+    {
+      "id": "workflows_to_convert",
+      "label": "Active Workflow Rules (to migrate to Flow)",
+      "domain": "CD",
+      "unit": "rules",
+      "rule": {
+        "worse": "higher",
+        "amber": 1,
+        "red": 10
+      },
+      "why": "Workflow/PB are retired paths — plan Flow migration."
+    },
+    {
+      "id": "source_control_present",
+      "label": "Source control / CI-CD in use",
+      "domain": "SG",
+      "rule": {
+        "worse": "boolean"
+      },
+      "why": "No source control = untracked changes = the top governance risk."
+    },
+    {
+      "id": "stale_reports",
+      "label": "Reports not viewed in 12 months",
+      "domain": "AD",
+      "unit": "reports",
+      "rule": {
+        "worse": "higher",
+        "amber": 50,
+        "red": 200
+      },
+      "why": "Clutter and adoption noise; archive after owner confirmation."
+    },
+    {
+      "id": "apex_cpu_limit_events_week",
+      "label": "Apex CPU-limit events / week",
+      "domain": "PS",
+      "unit": "events/wk",
+      "needs": "event-monitoring",
+      "rule": {
+        "worse": "higher",
+        "amber": 1,
+        "red": 10
+      },
+      "why": "Runtime signal — report as 'not assessed' unless Event Monitoring (or pasted ApexGuru) is supplied."
+    },
+    {
+      "id": "slow_apis",
+      "label": "DML/Query APIs over SLA (>5s / >10s)",
+      "domain": "PS",
+      "unit": "APIs",
+      "needs": "event-monitoring",
+      "rule": {
+        "worse": "higher",
+        "amber": 1,
+        "red": 5
+      },
+      "why": "Runtime latency signal — needs Event Monitoring; otherwise 'not assessed'."
+    },
+    {
+      "id": "stale_users",
+      "label": "Stale / never-logged-in users",
+      "domain": "SV",
+      "unit": "users",
+      "rule": {
+        "worse": "higher",
+        "amber": 10,
+        "red": 50
+      },
+      "why": "Active accounts nobody uses are attack surface and license spend. 180d = practitioner default (no official number) - tune to org size."
+    },
+    {
+      "id": "role_depth",
+      "label": "Role hierarchy depth",
+      "domain": "SV",
+      "unit": "levels",
+      "rule": {
+        "worse": "higher",
+        "amber": 8,
+        "red": 12
+      },
+      "why": "Salesforce guidance keeps the hierarchy at ~10 levels or fewer; deep trees slow sharing recalcs."
+    },
+    {
+      "id": "unused_license_seats",
+      "label": "Unused license seats",
+      "domain": "SG",
+      "unit": "seats",
+      "derive": {
+        "from": "[license_waste",
+        "agg": "sum"
+      },
+      "rule": {
+        "worse": "higher",
+        "amber": 25,
+        "red": 100
+      },
+      "why": "Seats owned minus assigned, user + permission-set licenses. The invisible bill."
+    },
+    {
+      "id": "setup_churn",
+      "label": "Setup changes (audit window)",
+      "domain": "SG",
+      "unit": "changes",
+      "rule": {
+        "worse": "higher",
+        "amber": 1000,
+        "red": 1900
+      },
+      "why": "High config churn in the retained audit window suggests weak release discipline. 2000 = query cap."
+    },
+    {
+      "id": "bloated_objects",
+      "label": "Objects with 100+ custom fields",
+      "domain": "DM",
+      "unit": "objects",
+      "derive": {
+        "from": "field_bloat",
+        "agg": "count"
+      },
+      "rule": {
+        "worse": "higher",
+        "amber": 1,
+        "red": 5
+      },
+      "why": "Field sprawl is the data-model smell users feel first (layouts, reports, confusion)."
+    },
+    {
+      "id": "inactive_flows",
+      "label": "Draft / obsolete flows shipped",
+      "domain": "CD",
+      "unit": "flows",
+      "derive": {
+        "from": "flow_inactive",
+        "agg": "count"
+      },
+      "rule": {
+        "worse": "higher",
+        "amber": 3,
+        "red": 10
+      },
+      "why": "Dead automation left in the org - cleanup debt and reviewer confusion."
+    },
+    {
+      "id": "api_usage_pct",
+      "label": "Daily API requests used",
+      "domain": "PS",
+      "unit": "%",
+      "rule": {
+        "worse": "higher",
+        "amber": 70,
+        "red": 90
+      },
+      "why": "Headroom on the 24h API limit - a soft limit: sustained overage triggers 403 REQUEST_LIMIT_EXCEEDED. Salesforce's own example alert tiers: 50/80/90%."
+    },
+    {
+      "id": "data_storage_pct",
+      "label": "Data storage used",
+      "domain": "DM",
+      "unit": "%",
+      "rule": {
+        "worse": "higher",
+        "amber": 75,
+        "red": 90
+      },
+      "why": "Production keeps running past 100% but performance degrades (sandboxes hard-block) - archive before red."
+    }
+  ]
+}

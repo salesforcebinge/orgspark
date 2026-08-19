@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <recordUpdates>
+        <name>Update</name>
+        <object>SBQQ__Quote__c</object>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value><stringValue>012000000000000AAA</stringValue></value>
+        </inputAssignments>
+    </recordUpdates>
+    <recordLookups><object>Ghost__c</object></recordLookups>
+    <recordLookups><object>FSL__WorkOrder__c</object></recordLookups>
+    <recordLookups><object>CustomThing__c</object></recordLookups>
+</Flow>

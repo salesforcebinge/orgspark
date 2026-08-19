@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' https://api.anthropic.com https://*.salesforce.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src 'self' data: blob:; worker-src 'self'" />
+  <title>orgspark — is your org built right?</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.3 20 5.2v6.8c0 5.3-3.3 8.6-8 9.7-4.7-1.1-8-4.4-8-9.7V5.2Z' fill='%23ede9fe' stroke='%237c3aed' stroke-width='1.6'/><rect x='9.2' y='1.2' width='5.6' height='3' rx='1' fill='%237c3aed'/><path d='M8.3 9.5l1.5 1.5 2.6-2.8' fill='none' stroke='%237c3aed' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/><path d='M8.3 14.2h7.4M8.3 17.2h5.2' stroke='%237c3aed' stroke-width='1.7' stroke-linecap='round'/></svg>" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="topbar">
+    <a class="wordmark" href="#assess"><svg class="mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.3 20 5.2v6.8c0 5.3-3.3 8.6-8 9.7-4.7-1.1-8-4.4-8-9.7V5.2Z" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><rect x="9.2" y="1.2" width="5.6" height="3" rx="1" fill="#7c3aed"/><path d="M8.3 9.5l1.5 1.5 2.6-2.8" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.3 14.2h7.4M8.3 17.2h5.2" stroke="#7c3aed" stroke-width="1.7" stroke-linecap="round"/></svg>org<span class="spark">spark</span></a>
+    <nav class="links" id="pagenav">
+      <a href="#assess" data-page="assess">Assess</a>
+      <a href="#get-data" data-page="get-data">Evidence</a>
+      <a href="#connect" data-page="connect">Connect</a>
+      <a href="#guide" data-page="guide">Guide</a>
+      <a href="#how" data-page="how">How it works</a>
+      <a href="#about" data-page="about">About</a>
+    </nav>
+  </div>
+
+  <!-- ============ PAGE: Assess ============ -->
+  <div class="page" id="page-assess">
+    <header class="hero">
+      <h1>Is your org built <span class="spark">right?</span></h1>
+      <p class="tagline">The <span class="acro"><b>S</b>tructural <b>P</b>attern <b>A</b>ssessment &amp; <b>R</b>eview <b>K</b>it</span> — fitness verdicts, not defect lists.</p>
+      <p class="promise">Your org data + your AI key stay in this browser. There are no servers to upload to.</p>
+    </header>
+
+    <nav class="stepper">
+      <button id="nav-upload">1 · Upload</button>
+      <button id="nav-scope">2 · Scope</button>
+      <button id="nav-review">3 · Review</button>
+      <button id="nav-results">4 · Results</button>
+    </nav>
+
+    <main>
+      <section id="step-upload">
+        <div id="live-banner" hidden></div>
+        <div class="subhead">Start here</div>
+        <div class="start-cards">
+          <button class="start-card" id="sample-card" type="button">
+            <b><span class="start-num">1</span> Just looking?</b>
+            <p>One click runs a bundled sample org seeded with 50+ real-world problems — a wide-open sharing rule, a dormant agent, a 12M-row object, a trigger pile-up… — so you can see everything the engine catches. Nothing needed, nothing leaves this tab.</p>
+            <span class="start-cta">Try with sample data ▸</span>
+          </button>
+          <a class="start-card" href="#get-data">
+            <b><span class="start-num">2</span> Have an org?</b>
+            <p>Grab a read-only script (or a no-CLI export) that builds your <code>orgspark-input</code> evidence folder in ~10 minutes.</p>
+            <span class="start-cta">Gather your evidence ▸</span>
+          </a>
+          <div class="start-card start-card-passive">
+            <b><span class="start-num">3</span> Have your evidence?</b>
+            <p>Drop it below — the whole folder, or any piece: a SARIF, an Org Check CSV, a previous run's <code>signals.json</code> (resume) or <code>findings.json</code> (delta).</p>
+            <span class="start-cta">Drag it in ▾</span>
+          </div>
+        </div>
+        <div id="dropzone">
+          <p><b>Drag your evidence here</b> — the <code>orgspark-input</code> folder or any single artifact.</p>
+          <p class="hint">Files are read and parsed inside this tab. Nothing is uploaded anywhere.</p>
+          <div class="pickers">
+            <label class="picker">Pick files <input id="file-input" type="file" multiple hidden /></label>
+            <label class="picker">Pick a folder <input id="dir-input" type="file" webkitdirectory multiple hidden /></label>
+            <button id="sample-btn" class="picker picker-ghost" type="button">Try with sample data</button>
+          </div>
+        </div>
+        <p id="upload-status" class="hint" aria-live="polite"></p>
+        <p class="hint">Wondering what happens after you drop files? <a href="#how">See the whole journey</a> — every step, what you get, what runs where. Or <a href="#connect">connect your org</a> to pull the setup vitals live.</p>
+      </section>
+
+      <section id="step-scope" hidden>
+        <div id="scope-body"></div>
+      </section>
+
+      <section id="step-review" hidden>
+        <div id="review-body"></div>
+      </section>
+
+      <section id="step-results" hidden>
+        <div id="results-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ PAGE: Get your data ============ -->
+  <div class="page" id="page-get-data" hidden>
+    <header class="hero">
+      <h1>Gather your <span class="spark">evidence</span></h1>
+      <p class="tagline">Every finding cites evidence — this is where it comes from: metadata, code-scan results, and setup vitals, exported read-only from your org. <b>orgspark never reads your business records</b> — the assessment is about how the org is built, not what's in it. Every command retrieves, queries, or analyzes — nothing writes — and you review every script before running it.</p>
+    </header>
+    <main><div id="options"></div></main>
+  </div>
+
+  <!-- ============ PAGE: Connect ============ -->
+  <div class="page" id="page-connect" hidden>
+    <header class="hero">
+      <h1>Connect</h1>
+      <p class="tagline">Two optional connections. Both stay inside your browser.</p>
+    </header>
+    <main>
+      <details class="ev-option connect-acc" id="claude-acc">
+        <summary><span class="start-num">1</span><b>Claude — powers the AI deep pass</b><span class="ev-tag" id="claude-chip">not connected</span></summary>
+      <div class="connect-card" id="claude-card">
+        <p class="claude-extra">Bring your own Anthropic API key to unlock the architecture-fitness deep pass (the Fitness Framework judgment, per-domain, with a consent gate before every call).</p>
+        <p class="hint claude-extra">Your key is stored only in this browser and sent only to <code>api.anthropic.com</code> — the page's security policy physically blocks every other destination. Get one at console.anthropic.com (~3 minutes; set a small spend cap while you're there).</p>
+        <p class="hint claude-extra"><b>No API key? You don't need one.</b> A claude.ai Pro/Max subscription can't be connected here (subscription auth is licensed for individual use, not third-party tools — so orgspark won't ask for it), but the <b>Judgment pack</b> on the Results step runs the identical rubric on the plan you already pay for: download, paste into your own Claude, done. The connected-key lane adds the in-app pass with the adversarial verifier and consent gates.</p>
+        <div class="key-row claude-extra">
+          <input id="key-input" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" />
+          <label class="remember"><input id="key-remember" type="checkbox" /> Remember on this device</label>
+          <button class="primary" id="key-save">Connect</button>
+        </div>
+        <div id="claude-connected" hidden>
+          <dl class="consent-rows">
+            <dt>Status</dt><dd>🟢 Connected</dd>
+            <dt>Key</dt><dd id="cc-key"></dd>
+            <dt>Storage</dt><dd id="cc-storage"></dd>
+            <dt>Now unlocked</dt><dd>the AI deep pass and in-app reuse-vs-rebuild verdicts on the Results step — a consent dialog with the exact payload and worst-case cost gates every call, and everything returns through your review</dd>
+          </dl>
+          <div class="downloads">
+            <button class="primary" id="cc-go">Use it on the Results step →</button>
+            <button id="key-clear" class="ghost btn-danger">Forget key</button>
+          </div>
+        </div>
+        <p id="key-status" class="hint claude-extra" aria-live="polite"></p>
+        <div class="unlock-box claude-extra">
+          <b>What connecting Claude actually does</b>
+          <ul>
+            <li><b>Unlocks:</b> per-domain <i>Deep pass</i> buttons on the Results step. Nothing else changes, and nothing runs until you click one.</li>
+            <li><b>What runs per click:</b> two AI calls — a <i>Domain Assessor</i> that judges your signals against the 66-check catalog and the Architecture Fitness Framework, then an <i>Adversarial Verifier</i> that tries to refute every finding it produced.</li>
+            <li><b>What leaves this tab:</b> only derived signals and the checklists — shown to you verbatim, with exact token count and worst-case cost, in a consent dialog before <i>every</i> call. Never your raw files.</li>
+            <li><b>What stays in this tab:</b> a session snapshot of the parsed metadata (never your raw files, never record data) is kept in this tab's sessionStorage so an accidental refresh doesn't destroy your run — it dies when the tab closes, same as the org token.</li>
+            <li><b>The paper trail:</b> every call lands in the run log (model, payload hash, actual cost) — downloadable as <code>runlog.json</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      </details>
+
+      <details class="ev-option connect-acc" id="org-acc">
+        <summary><span class="start-num">2</span><b>Salesforce org — direct connect (opt-in)</b><span class="ev-tag" id="org-chip">not connected</span></summary>
+      <div class="connect-card" id="org-card">
+        <p class="org-extra"><b>File-first is deliberate</b> — "nothing can leave this tab" is the trust model. Direct connect adds a zero-server alternative: your browser talks to <i>your org</i> only (login popup on a Salesforce-hosted page; the token stays in this tab and expires with it). It fetches the <b>setup vitals</b> — org-wide defaults, admin counts, coverage, packages. Metadata retrieve and code scans still come from the script: browsers can't speak the Metadata API, and orgspark won't pretend otherwise.</p>
+        <p class="advice org-extra"><b>Connect a sandbox, not production.</b> orgspark is read-only by construction — but good practice (and most client contracts) still say: assess from a sandbox or a fresh full copy. And never connect an org you don't own — a customer's production included — without written authorization to assess it. Being able to is not the same as being allowed to.</p>
+        <div id="org-connect-ui"></div>
+        <div class="unlock-box org-extra">
+          <b>What connecting an org actually does</b>
+          <ul>
+            <li><b>Unlocks:</b> a <i>Fetch setup vitals</i> button on the Upload step. Nothing is fetched until you click it.</li>
+            <li><b>What runs per click:</b> the read-only vitals queries (<span id="vitals-list">…</span>) — the same ones the Evidence script runs via CLI. Results merge with anything you've uploaded.</li>
+            <li><b>What never runs:</b> writes of any kind, and metadata retrieve (browsers can't speak the Metadata API — the Evidence script covers that half).</li>
+            <li><b>Independence:</b> your org and Claude never talk to each other. Data flows org → this tab → and only through a consent gate → Anthropic. Disconnect either at any time.</li>
+          </ul>
+        </div>
+
+        <details class="guide org-extra">
+          <summary>Prepare your org — a 5-step admin walkthrough (one-time)</summary>
+          <p class="hint">orgspark has no server, so your org has to trust <i>this page</i> directly: one app registration, two checkboxes, one allowlist entry. Everything below happens in Setup and only needs doing once per org.</p>
+          <ol class="guide-steps">
+            <li>
+              <b>Register orgspark as an app in your org</b>
+              <p>Setup → Quick Find → <code>External Client App Manager</code> → <b>New External Client App</b>. Give it a name (e.g. "orgspark"), API name and contact email; keep Distribution State <i>Local</i>.</p>
+              <p class="hint">Why an External Client App? It's the platform's current app-registration mechanism — creating classic Connected Apps is switched off by default since Spring '26.</p>
+            </li>
+            <li>
+              <b>Point it back at this page</b>
+              <p>In the app's API section, enable OAuth and set the Callback URL to exactly:</p>
+              <p><code id="cb-url">…</code></p>
+              <p>Grant three scopes and no more: <i>api</i> (Manage user data via APIs), <i>web</i> (Manage user data via Web browsers), <i>refresh_token / offline_access</i> (Perform requests at any time).</p>
+            </li>
+            <li>
+              <b>Make it a secret-less public client</b>
+              <p>Under Flow Enablement, tick only <b>Authorization Code and Credentials Flow</b>. Under Security, tick <b>Require Proof Key for Code Exchange (PKCE)</b> and <b>Issue JSON Web Token (JWT)-based access tokens for named users</b> — and make sure <b>Require secret for Web Server Flow</b> stays <u>unticked</u>.</p>
+              <p class="hint">A static page can't keep a secret, so it never gets one: PKCE is what proves the login is genuine. The refresh-token policy (OAuth Policies → App Authorization) is your call — stricter just means reconnecting more often.</p>
+            </li>
+            <li>
+              <b>Let your org answer this page's calls</b>
+              <p>Setup → Quick Find → <code>CORS</code>: add <code>https://salesforcebinge.github.io</code> to the allowlist, <i>and</i> tick <b>Enable CORS for OAuth endpoints</b> in the CORS settings — it's a separate switch and off by default.</p>
+              <p class="hint">Skip either one and the login popup will succeed but the token exchange will fail — this pair is what makes a server-less login possible.</p>
+            </li>
+            <li>
+              <b>Copy the Consumer Key</b>
+              <p>Give the new app 5–10 minutes to propagate. Then open it → Settings → OAuth Settings → <b>Consumer Key and Secret</b> (Salesforce emails you a verification code) → copy the <b>Consumer Key</b> and paste it into the form above, together with your org's <b>My Domain</b> URL.</p>
+            </li>
+          </ol>
+          <p class="hint"><b>Connect as the right user:</b> a read-only-admin-style profile is ideal — the minimum is API Enabled plus read access to the metadata being assessed. orgspark performs no writes, so a read-only user is exactly the right shape. And always the My Domain URL, never login.salesforce.com.</p>
+        </details>
+      </div>
+      </details>
+    </main>
+  </div>
+
+  <!-- ============ PAGE: About ============ -->
+  <!-- ============ PAGE: How it works ============ -->
+  <div class="page" id="page-how" hidden>
+    <header class="hero">
+      <h1>The whole journey, <span class="spark">step by step</span></h1>
+      <p class="tagline">Click any node — what you do, what you get, what happens next. Solid = the free path · dashed grey = optional · amber = the loops.</p>
+    </header>
+
+    <div class="flow-controls">
+      <span data-tour="count" class="hint"></span>
+      <button data-tour="prev" class="ghost" type="button">◂ Back</button>
+      <button data-tour="next" class="primary" type="button">Walk me through ▸</button>
+    </div>
+
+    <div class="flow-wrap">
+      <div class="flow-canvas" id="flow-canvas">
+        <svg id="flow-svg" aria-hidden="true"></svg>
+      </div>
+      <aside class="flow-detail" id="flow-detail" aria-live="polite"></aside>
+    </div>
+
+    <p class="hint j-footnote">Every claim above is testable: the About page lists the security posture, and the whole engine self-tests in your browser via <a href="selftest.html">selftest.html</a>.</p>
+  </div>
+
+  <div class="page" id="page-guide" hidden>
+    <header class="hero">
+      <h1>The <span class="spark">Guide</span></h1>
+      <p class="tagline">Everything you need to run an assessment, door by door — and what to do when something snags.</p>
+    </header>
+    <main>
+      <p class="hint">Fastest first look: the <b>sample org</b> on the Assess page runs the whole pipeline in one click — no CLI, no org, nothing to install.</p>
+
+      <div class="subhead">Door 1 — the evidence script (recommended)</div>
+      <details open>
+        <summary>Run a read-only script, drag a folder in</summary>
+        <p><b>You need:</b> the <a href="https://developer.salesforce.com/tools/salesforcecli" target="_blank" rel="noopener">sf CLI</a> authenticated to the org you're assessing (a sandbox that mirrors production is the right habit).</p>
+        <p><b>1.</b> Head to the <a href="#get-data">Evidence</a> page and copy the script. It's transparent by design: it <i>describes your org first</i>, shows every metadata type it found, writes a <code>package.xml</code> from what your org actually contains, and asks before retrieving anything. Read-only end to end — retrieves and queries, never a deploy.</p>
+        <p><b>2.</b> Run it. You get an <code>orgspark-input/</code> folder: retrieved metadata (Apex, flows, layouts, sharing rules — and, if your org has them, the Agentforce family: bots, planners, topics, actions), the setup queries as CSVs, record counts (numbers only), and the discovery file.</p>
+        <p><b>3.</b> Drag the whole folder onto the Assess page. Parsing happens in this tab — watch the signal count appear, then pick your scope and run the free assessment.</p>
+        <p><b>4.</b> The review gate opens: keep or kill each draft finding. Nothing reaches a report without you. Then Results.</p>
+      </details>
+
+      <div class="subhead">Door 2 — connect the org live</div>
+      <details>
+        <summary>One-time External Client App setup, then one click per scan</summary>
+        <p><b>One-time setup (admin, ~5 minutes):</b> in Setup, create an <b>External Client App</b> with OAuth enabled. Callback URL: this site's <code>/oauth/callback/</code> address (shown on the Connect page). Scopes: <code>api</code>, <code>web</code>, <code>refresh_token</code>. Enable <b>PKCE</b>, and — the step everyone misses — check <b>“Enable Cross-Origin Resource Sharing (CORS) for OAuth endpoints”</b>. Turn on <b>Refresh Token Rotation</b> while you're there; the app handles rotated tokens correctly and Salesforce mandates the pair.</p>
+        <p><b>Connect:</b> enter your My Domain and the app's Consumer Key on the <a href="#connect">Connect</a> page. A popup runs the normal Salesforce login (MFA included); the token lives in this tab's sessionStorage and dies when the tab closes.</p>
+        <p><b>Scan:</b> back on Assess, a banner offers <b>Run live scan</b>. It first counts what it would read — classes, triggers, active flows, validation rules, plus the full setup census (including Agentforce agents &amp; bots and record volumes, counts only) — and shows the exact number of read-only API calls before you confirm. Every re-scan calls the org fresh; results are never cached.</p>
+        <p class="hint">The coverage map stays honest about what the live path can't reach (Code Analyzer depth, sharing-rule XML, profile internals) — the evidence script covers those.</p>
+      </details>
+
+      <div class="subhead">Door 3 — bring exports you already have</div>
+      <details>
+        <summary>Org Check, Code Analyzer, sfdx-hardis</summary>
+        <p>Drag in <b>Org Check</b> exports, <b>Salesforce Code Analyzer</b> SARIF files, or <b>sfdx-hardis</b> monitoring reports — alone or alongside script evidence. Their findings are preserved and cited verbatim; orgspark's verdicts sit beside them, never overwrite them.</p>
+      </details>
+
+      <div class="subhead">Reading your results</div>
+      <details>
+        <summary>Three tabs, one verdict hero</summary>
+        <p>The verdict hero (plain-language forecast, Dangeometer, Well-Architected pillar scores) stays on top. Below it: <b>Downloads &amp; Toolkit</b> (grab the workbook and report; the AI layer lives here), <b>The Workbook</b> (every sheet rendered in-page — the most detailed view: the census with greens listed, Agentforce &amp; bots, record volumes, and the Method &amp; Validation sheet that grounds every rule), and <b>Full Report</b> (self-contained HTML; print it and it's your PDF).</p>
+        <p><b>Next quarter:</b> keep <code>findings.json</code>. Upload it before your next run and the report computes the delta — resolved, regressed, new.</p>
+        <p><b>Refreshes are safe:</b> an accidental refresh restores your session (parsed metadata only, never raw files — it dies with the tab). Closing the tab ends the session by design.</p>
+      </details>
+
+      <div class="subhead">The AI layer (optional)</div>
+      <details>
+        <summary>Two lanes, one judgment standard</summary>
+        <p><b>Your API key:</b> the fitness deep pass and in-app reuse-vs-rebuild verdicts, each call behind a consent dialog showing exact payload and worst-case cost, adversarially verified, returning through your review. <b>No key:</b> download the <b>Judgment pack (.md)</b> — rubric, your census data, and instructions in one file — and paste it into the claude.ai plan you already have. Either lane, verdicts apply only after your approval, and <code>runlog.json</code> audits every call.</p>
+      </details>
+
+      <div class="subhead">When something snags</div>
+      <details>
+        <summary>Troubleshooting</summary>
+        <p><b>“Connect failed: Failed to fetch”</b> — the CORS-for-OAuth checkbox on the External Client App isn't ticked. It's the classic.</p>
+        <p><b>Login popup never appears</b> — your browser blocked it; allow popups for this site and retry.</p>
+        <p><b>Authenticator failed during MFA</b> — approvals expire fast; retry and approve the push promptly. The failure happens inside Salesforce's login, before orgspark is involved.</p>
+        <p><b>Old results after an engine update</b> — reports are artifacts of the run that produced them; hard-refresh, then run a fresh scan to re-judge under current rules.</p>
+        <p><b>Very large orgs</b> — the live scan caps at 500 classes and 200 flows per pass (disclosed in the count consent); the evidence script has no such caps.</p>
+        <p><b>“Can't I just use a CLI token?”</b> — no: Salesforce's CORS layer rejects session-style tokens (like the sf CLI's) from browsers. Only the External Client App's OAuth flow issues tokens that work browser-direct — which is by design, and why the popup exists.</p>
+        <p><b>A probe says “skipped”</b> — that org doesn't license the feature (Experience Cloud, etc.); the coverage map records it honestly instead of guessing.</p>
+      </details>
+    </main>
+  </div>
+
+  <div class="page" id="page-about" hidden>
+    <header class="hero">
+      <h1>About org<span class="spark">spark</span></h1>
+      <p class="tagline">Judgment where scanners stop.</p>
+    </header>
+    <main>
+      <div class="subhead">What it does</div>
+      <p>orgspark assesses whether a Salesforce org was built <b>right</b> — over-engineering, wrong-tool choices, missed platform capabilities — and maps every finding to a maturity ladder: <b>Defect → Hygiene → Pattern → Fit → Design</b>. The free mode is fully deterministic (parsers → rules → scorecard → report, zero AI). The optional AI deep pass applies the Architecture Fitness Framework with your own Claude key, one consented call at a time.</p>
+      <div class="subhead">The trust model</div>
+      <p>Static page, no backend, no telemetry. Your exports are parsed in a Web Worker in this tab; the report is minted in your browser; the only network call the page is even <i>allowed</i> to make is the AI call you explicitly approve, directly to Anthropic with your key.</p>
+      <div class="subhead">Where this is going</div>
+      <p>The roadmap, in the open — so you know what you're adopting:</p>
+      <ul class="roadmap">
+        <li><b>Probe census</b> — the live scan grows a setup census over every queryable corner of your org: Experience Cloud sites &amp; sharing sets, profiles &amp; permission sets (with user counts), permission set groups, Visualforce, static resources, integration endpoints, duplicate/matching rules, workflow rules, custom metadata types. One read-only query each, feature-gated orgs honestly skipped.</li>
+        <li><b>Reuse-vs-rebuild verdicts</b> — the judgment layer: an optional AI pass that rates each flagged component <i>Reuse as-is / Validate then reuse / Rebuild clean</i> with a rationale, grounded in that component's own census row and evidence, always through your review gate.</li>
+        <li><b>Quality narrative</b> — an AI-written executive read of the whole assessment (clearly marked as AI-generated), for the workbook and report.</li>
+        <li><b>Scope advisor &amp; delta stories</b> — what evidence to add next, and what actually changed since your last run.</li>
+      </ul>
+      <p class="hint">The invariants never move: your data stays in this tab, every AI call is consented with its exact payload and cost, and nothing reaches a report without your review.</p>
+
+      <div class="subhead">The name</div>
+      <p>Yes, it stands for something: <b>S</b>tructural <b>P</b>attern <b>A</b>ssessment &amp; <b>R</b>eview <b>K</b>it. Giving a machine an earnest, slightly-too-long acronym is a proud engineering tradition — ask any inventor with a food replicator. And if the forecast language around here — the Dangeometer, the occasional Orgnado warning, the De-Mutation kit — feels like it owes a debt to <a href="https://en.wikipedia.org/wiki/Cloudy_with_a_Chance_of_Meatballs_(film)" target="_blank" rel="noopener">a certain documentary about food falling from the sky</a>, that's because it does. Orgs, like weather machines, start with the best intentions.</p>
+      <div class="subhead">Who builds this</div>
+      <p>Built by <a href="https://salesforcebinge.com">Salesforce Binge</a>. Open source, MIT licensed.</p>
+    </main>
+  </div>
+
+  <footer>
+    <p>MIT · <a href="https://github.com/salesforcebinge/orgspark">GitHub</a> · <a href="selftest.html">self-tests</a> · a <a href="https://salesforcebinge.com">Salesforce Binge</a> project</p>
+  </footer>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

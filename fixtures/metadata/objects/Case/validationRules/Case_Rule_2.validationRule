@@ -1,0 +1,1 @@
+<?xml version="1.0"?><ValidationRule xmlns="http://x"><active>true</active><errorConditionFormula>ISBLANK(C2__c)</errorConditionFormula><errorMessage>Rule 2</errorMessage></ValidationRule>

@@ -1,0 +1,4 @@
+Id,Label,PermissionsModifyAllData,PermissionsViewAllData,PermissionsManageUsers,PermissionsCustomizeApplication,PermissionsAuthorApex
+PS1,Data Loader Access,false,false,false,false,false
+PS2,Orphaned Old Set,false,false,false,false,false
+PS3,Basic_Viewer,false,false,false,false,true

@@ -1,0 +1,582 @@
+{
+  "version": "0.2-draft",
+  "metadata": [
+    {
+      "type": "Profile",
+      "tier": "core",
+      "domain": "SV",
+      "note": "object/field perms, IP ranges, login hours"
+    },
+    {
+      "type": "PermissionSet",
+      "tier": "core",
+      "domain": "SV"
+    },
+    {
+      "type": "PermissionSetGroup",
+      "tier": "core",
+      "domain": "SV"
+    },
+    {
+      "type": "MutingPermissionSet",
+      "tier": "core",
+      "domain": "SV"
+    },
+    {
+      "type": "SharingRules",
+      "tier": "core",
+      "domain": "SV",
+      "note": "criteria/owner/guest per object"
+    },
+    {
+      "type": "Bot",
+      "tier": "core",
+      "domain": "CD",
+      "note": "Einstein/Agentforce bots (incl. run-as user)"
+    },
+    {
+      "type": "BotVersion",
+      "tier": "core",
+      "domain": "CD",
+      "note": "bot versions + status"
+    },
+    {
+      "type": "GenAiPlannerBundle",
+      "tier": "core",
+      "domain": "CD",
+      "note": "Agentforce agent planners"
+    },
+    {
+      "type": "GenAiPlugin",
+      "tier": "core",
+      "domain": "CD",
+      "note": "Agentforce topics"
+    },
+    {
+      "type": "GenAiFunction",
+      "tier": "core",
+      "domain": "CD",
+      "note": "Agentforce actions"
+    },
+    {
+      "type": "GenAiPromptTemplate",
+      "tier": "core",
+      "domain": "CD",
+      "note": "prompt templates"
+    },
+    {
+      "type": "Settings",
+      "tier": "core",
+      "domain": "SV",
+      "note": "session/password/MFA policy (Security.settings); retrieves all settings"
+    },
+    {
+      "type": "NamedCredential",
+      "tier": "core",
+      "domain": "IA"
+    },
+    {
+      "type": "ExternalCredential",
+      "tier": "core",
+      "domain": "IA"
+    },
+    {
+      "type": "ConnectedApp",
+      "tier": "core",
+      "domain": "IA",
+      "note": "OAuth scopes"
+    },
+    {
+      "type": "RemoteSiteSetting",
+      "tier": "core",
+      "domain": "IA"
+    },
+    {
+      "type": "CspTrustedSite",
+      "tier": "core",
+      "domain": "IA"
+    },
+    {
+      "type": "CorsWhitelistOrigin",
+      "tier": "core",
+      "domain": "IA"
+    },
+    {
+      "type": "AuthProvider",
+      "tier": "core",
+      "domain": "SV"
+    },
+    {
+      "type": "SamlSsoConfig",
+      "tier": "core",
+      "domain": "SV",
+      "note": "empty if SSO not configured"
+    },
+    {
+      "type": "CustomObject",
+      "tier": "core",
+      "domain": "DM",
+      "note": "fields, VRs, record types, sharingModel; also __e events, __mdt types, custom settings"
+    },
+    {
+      "type": "CustomMetadata",
+      "tier": "core",
+      "domain": "DM",
+      "note": "CMDT records"
+    },
+    {
+      "type": "DuplicateRule",
+      "tier": "core",
+      "domain": "DM"
+    },
+    {
+      "type": "MatchingRule",
+      "tier": "core",
+      "domain": "DM"
+    },
+    {
+      "type": "RecordType",
+      "tier": "core",
+      "domain": "DM"
+    },
+    {
+      "type": "Layout",
+      "tier": "core",
+      "domain": "DM",
+      "note": "layout-per-RT sprawl"
+    },
+    {
+      "type": "CompactLayout",
+      "tier": "core",
+      "domain": "DM"
+    },
+    {
+      "type": "GlobalValueSet",
+      "tier": "core",
+      "domain": "DM"
+    },
+    {
+      "type": "ApexClass",
+      "tier": "core",
+      "domain": "CD"
+    },
+    {
+      "type": "ApexTrigger",
+      "tier": "core",
+      "domain": "CD"
+    },
+    {
+      "type": "ApexTestSuite",
+      "tier": "core",
+      "domain": "CD"
+    },
+    {
+      "type": "Flow",
+      "tier": "core",
+      "domain": "CD",
+      "note": "fault paths, API version, before/after"
+    },
+    {
+      "type": "Workflow",
+      "tier": "core",
+      "domain": "CD",
+      "note": "deprecated automation to migrate"
+    },
+    {
+      "type": "AuraDefinitionBundle",
+      "tier": "core",
+      "domain": "CD",
+      "note": "Aura components"
+    },
+    {
+      "type": "LightningComponentBundle",
+      "tier": "core",
+      "domain": "CD",
+      "note": "LWC"
+    },
+    {
+      "type": "ApexPage",
+      "tier": "core",
+      "domain": "CD",
+      "note": "Visualforce"
+    },
+    {
+      "type": "StaticResource",
+      "tier": "core",
+      "domain": "CD",
+      "note": "size / unused / vulnerable JS"
+    },
+    {
+      "type": "CustomLabels",
+      "tier": "core",
+      "domain": "CD"
+    },
+    {
+      "type": "ExternalDataSource",
+      "tier": "core",
+      "domain": "IA"
+    },
+    {
+      "type": "SharingSet",
+      "tier": "extended",
+      "domain": "SV",
+      "feature": "Experience Cloud"
+    },
+    {
+      "type": "ExternalClientApplication",
+      "tier": "extended",
+      "domain": "IA",
+      "feature": "External Client Apps",
+      "note": "newer replacement for ConnectedApp"
+    },
+    {
+      "type": "PlatformEventChannel",
+      "tier": "extended",
+      "domain": "IA",
+      "feature": "CDC"
+    },
+    {
+      "type": "PlatformEventChannelMember",
+      "tier": "extended",
+      "domain": "IA",
+      "feature": "CDC",
+      "note": "CDC entity selection"
+    },
+    {
+      "type": "PlatformEventSubscriberConfig",
+      "tier": "extended",
+      "domain": "IA",
+      "feature": "Platform Events"
+    },
+    {
+      "type": "Network",
+      "tier": "extended",
+      "domain": "SV",
+      "feature": "Experience Cloud",
+      "note": "guest user access"
+    },
+    {
+      "type": "DigitalExperienceBundle",
+      "tier": "extended",
+      "domain": "AD",
+      "feature": "Experience Cloud",
+      "note": "LWR/Enhanced sites"
+    },
+    {
+      "type": "ExperienceBundle",
+      "tier": "extended",
+      "domain": "AD",
+      "feature": "Experience Cloud",
+      "note": "older Aura sites"
+    },
+    {
+      "type": "CustomSite",
+      "tier": "extended",
+      "domain": "AD",
+      "feature": "Sites"
+    }
+  ],
+  "queries": [
+    {
+      "id": "owd",
+      "api": "tooling",
+      "domain": "SV",
+      "soql": "SELECT QualifiedApiName, InternalSharingModel, ExternalSharingModel FROM EntityDefinition WHERE IsCustomizable = true ORDER BY QualifiedApiName",
+      "note": "org-wide defaults per object (standard-object OWD not reliable via retrieve)"
+    },
+    {
+      "id": "role_hierarchy",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Id, Name, ParentRoleId FROM UserRole ORDER BY Name",
+      "note": "role hierarchy is DATA, not retrievable metadata"
+    },
+    {
+      "id": "admin_users",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Id, Name FROM User WHERE IsActive = true AND Profile.Name = 'System Administrator'",
+      "note": "rows counted in parser (robust vs COUNT() CSV quirks); APPROX — misses admin-equiv permission sets"
+    },
+    {
+      "id": "field_inventory",
+      "api": "tooling",
+      "domain": "DM",
+      "soql": "SELECT TableEnumOrId, DeveloperName FROM CustomField",
+      "note": "field inventory; pair with population data for 'unused'"
+    },
+    {
+      "id": "installed_packages",
+      "api": "tooling",
+      "domain": "SG",
+      "soql": "SELECT SubscriberPackage.Name, SubscriberPackage.NamespacePrefix, SubscriberPackageVersion.MajorVersion, SubscriberPackageVersion.MinorVersion FROM InstalledSubscriberPackage",
+      "note": "managed packages + versions + namespaces (Tooling API); NamespacePrefix feeds orphaned-ref detection"
+    },
+    {
+      "id": "apex_coverage",
+      "api": "tooling",
+      "domain": "CD",
+      "soql": "SELECT ApexClassOrTrigger.Name, ApexClassOrTriggerId, NumLinesCovered, NumLinesUncovered FROM ApexCodeCoverageAggregate",
+      "note": "org-wide test coverage; requires a recent test run"
+    },
+    {
+      "id": "stale_users",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Id, Name, LastLoginDate, CreatedDate FROM User WHERE IsActive = true AND (LastLoginDate = null OR LastLoginDate < LAST_N_DAYS:180)",
+      "note": "active users never logged in or inactive >180d - deprovisioning hygiene"
+    },
+    {
+      "id": "user_licenses",
+      "api": "data",
+      "domain": "SG",
+      "soql": "SELECT Name, Status, UsedLicenses, TotalLicenses FROM UserLicense WHERE Status = 'Active'",
+      "note": "license seats owned vs used - the invisible bill"
+    },
+    {
+      "id": "psl_licenses",
+      "api": "data",
+      "domain": "SG",
+      "soql": "SELECT MasterLabel, Status, UsedLicenses, TotalLicenses FROM PermissionSetLicense WHERE Status = 'Active'",
+      "note": "permission-set licenses owned vs used"
+    },
+    {
+      "id": "audit_trail",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Action, Section, CreatedDate, Display FROM SetupAuditTrail ORDER BY CreatedDate DESC LIMIT 2000",
+      "note": "setup change churn + security-sensitive config changes (retained ~180d)"
+    },
+    {
+      "id": "custom_objects_map",
+      "api": "tooling",
+      "domain": "DM",
+      "soql": "SELECT Id, DeveloperName, NamespacePrefix FROM CustomObject",
+      "note": "id->name map so field inventory resolves custom-object field counts"
+    },
+    {
+      "id": "networks",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Name, Status FROM Network",
+      "note": "Experience Cloud sites"
+    },
+    {
+      "id": "sites",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Name FROM Site",
+      "note": "custom sites"
+    },
+    {
+      "id": "sharing_sets",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Name FROM SharingSet",
+      "note": "external sharing sets"
+    },
+    {
+      "id": "profiles_perms",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Id, Name, PermissionsModifyAllData, PermissionsViewAllData, PermissionsManageUsers, PermissionsCustomizeApplication, PermissionsAuthorApex FROM Profile",
+      "note": "profile roster with dangerous system permissions"
+    },
+    {
+      "id": "permsets_perms",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Id, Label, PermissionsModifyAllData, PermissionsViewAllData, PermissionsManageUsers, PermissionsCustomizeApplication, PermissionsAuthorApex FROM PermissionSet WHERE IsOwnedByProfile = false",
+      "note": "permission-set roster with dangerous system permissions"
+    },
+    {
+      "id": "profile_user_counts",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT ProfileId pid, COUNT(Id) cnt FROM User WHERE IsActive = true GROUP BY ProfileId",
+      "note": "active users per profile"
+    },
+    {
+      "id": "psa_counts",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT PermissionSetId pid, COUNT(Id) cnt FROM PermissionSetAssignment GROUP BY PermissionSetId",
+      "note": "assignments per permission set"
+    },
+    {
+      "id": "psg_components",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT PermissionSetGroupId, PermissionSetId FROM PermissionSetGroupComponent",
+      "note": "which permission sets each group delivers"
+    },
+    {
+      "id": "psg_assign_counts",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT PermissionSetGroupId pid, COUNT(Id) cnt FROM PermissionSetAssignment WHERE PermissionSetGroupId != null GROUP BY PermissionSetGroupId",
+      "note": "users assigned via permission set groups"
+    },
+    {
+      "id": "muting_permsets",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT COUNT(Id) cnt FROM MutingPermissionSet",
+      "note": "muting permission sets in groups (reduce delivered perms)"
+    },
+    {
+      "id": "profile_owned",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT ProfileId, IsCustom FROM PermissionSet WHERE IsOwnedByProfile = true",
+      "note": "custom-vs-standard flag per profile (Profile has no Custom column)"
+    },
+    {
+      "id": "async_runs",
+      "api": "data",
+      "domain": "CD",
+      "soql": "SELECT ApexClass.Name nm, COUNT(Id) cnt FROM AsyncApexJob GROUP BY ApexClass.Name",
+      "note": "visible async activity per class (job history spans ~7 days + active jobs)"
+    },
+    {
+      "id": "scheduled_jobs",
+      "api": "data",
+      "domain": "CD",
+      "soql": "SELECT CronJobDetail.Name, State, NextFireTime FROM CronTrigger WHERE CronJobDetail.JobType = '7'",
+      "note": "scheduled Apex jobs (persist beyond the 7-day job history)"
+    },
+    {
+      "id": "flex_queue",
+      "api": "data",
+      "domain": "PS",
+      "soql": "SELECT COUNT(Id) cnt FROM AsyncApexJob WHERE Status = 'Holding'",
+      "note": "async jobs waiting in the Apex flex queue (100 cap)"
+    },
+    {
+      "id": "release_updates",
+      "api": "tooling",
+      "domain": "SV",
+      "soql": "SELECT DurableId, ReleaseLabel, Category, Status, DueDate FROM ReleaseUpdate WHERE Status IN ('Invocable','Info')",
+      "note": "pending release updates (Invocable past DueDate = overdue)"
+    },
+    {
+      "id": "scontrols",
+      "api": "tooling",
+      "domain": "CD",
+      "soql": "SELECT Id, Name FROM Scontrol",
+      "note": "S-Controls (deprecated since 2010) still present"
+    },
+    {
+      "id": "custom_settings",
+      "api": "data",
+      "domain": "DM",
+      "soql": "SELECT QualifiedApiName, Label FROM EntityDefinition WHERE IsCustomSetting = true",
+      "note": "custom settings inventory (CMDT is the documented preference for config)"
+    },
+    {
+      "id": "apex_chars_classes",
+      "api": "tooling",
+      "domain": "CD",
+      "soql": "SELECT SUM(LengthWithoutComments) chars FROM ApexClass",
+      "note": "Apex character usage, classes (6M org limit; sum includes test classes)"
+    },
+    {
+      "id": "record_types",
+      "api": "data",
+      "domain": "DM",
+      "soql": "SELECT SobjectType, Id, IsActive FROM RecordType",
+      "note": "record types per object (process-variant census)"
+    },
+    {
+      "id": "dashboards",
+      "api": "data",
+      "domain": "DM",
+      "soql": "SELECT Id, Title, LastReferencedDate FROM Dashboard",
+      "note": "dashboard inventory + staleness (setup data only)"
+    },
+    {
+      "id": "apex_chars_triggers",
+      "api": "tooling",
+      "domain": "CD",
+      "soql": "SELECT SUM(LengthWithoutComments) chars FROM ApexTrigger",
+      "note": "Apex character usage, triggers"
+    },
+    {
+      "id": "psgs",
+      "api": "data",
+      "domain": "SV",
+      "soql": "SELECT Id, DeveloperName, MasterLabel, Status FROM PermissionSetGroup",
+      "note": "permission set groups"
+    },
+    {
+      "id": "vf_pages",
+      "api": "tooling",
+      "domain": "CD",
+      "soql": "SELECT Name, ApiVersion FROM ApexPage",
+      "note": "Visualforce roster (legacy)"
+    },
+    {
+      "id": "static_resources",
+      "api": "tooling",
+      "domain": "PS",
+      "soql": "SELECT Name, BodyLength FROM StaticResource",
+      "note": "static resources with sizes"
+    },
+    {
+      "id": "remote_sites",
+      "api": "tooling",
+      "domain": "IA",
+      "soql": "SELECT SiteName, EndpointUrl FROM RemoteProxy",
+      "note": "remote site settings (callout allowlist)"
+    },
+    {
+      "id": "named_credentials",
+      "api": "tooling",
+      "domain": "IA",
+      "soql": "SELECT DeveloperName FROM NamedCredential",
+      "note": "named credentials (secure callout endpoints)"
+    },
+    {
+      "id": "duplicate_rules",
+      "api": "data",
+      "domain": "DM",
+      "soql": "SELECT DeveloperName, SobjectType, IsActive FROM DuplicateRule",
+      "note": "duplicate rules"
+    },
+    {
+      "id": "matching_rules",
+      "api": "data",
+      "domain": "DM",
+      "soql": "SELECT DeveloperName FROM MatchingRule",
+      "note": "matching rules"
+    },
+    {
+      "id": "global_value_sets",
+      "api": "tooling",
+      "domain": "DM",
+      "soql": "SELECT DeveloperName FROM GlobalValueSet",
+      "note": "global value sets"
+    },
+    {
+      "id": "workflow_rules",
+      "api": "tooling",
+      "domain": "CD",
+      "soql": "SELECT Name, TableEnumOrId FROM WorkflowRule",
+      "note": "workflow rules (deprecated automation)"
+    },
+    {
+      "id": "custom_tabs",
+      "api": "data",
+      "domain": "AD",
+      "soql": "SELECT Name, SobjectName FROM TabDefinition WHERE IsCustom = true",
+      "note": "custom tabs census (screen surface)"
+    },
+    {
+      "id": "cmdt_types",
+      "api": "tooling",
+      "domain": "SG",
+      "soql": "SELECT QualifiedApiName, Label FROM EntityDefinition WHERE QualifiedApiName LIKE '%__mdt'",
+      "note": "custom metadata types (configuration-as-data)"
+    }
+  ]
+}

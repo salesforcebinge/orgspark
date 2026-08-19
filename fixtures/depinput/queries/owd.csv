@@ -1,0 +1,3 @@
+QualifiedApiName,InternalSharingModel,ExternalSharingModel
+Account,Private,Private
+CustomThing__c,Private,ReadWrite

@@ -1,0 +1,104 @@
+{
+  "version": "2026-08",
+  "source": "Salesforce Well-Architected (architect.salesforce.com/docs/architect/well-architected/guide) — official pillar → capability → consideration tree",
+  "pillars": [
+    {
+      "code": "Trusted",
+      "tagline": "A trusted solution protects your business and stakeholders.",
+      "capabilities": [
+        {
+          "name": "Secure",
+          "tagline": "A secure system protects the business, stakeholders and data.",
+          "considerations": [
+            { "name": "Authentication", "about": "Verifies user identity to control system access" },
+            { "name": "Authorization", "about": "Restricts user permissions to essential functions only" },
+            { "name": "Session Management", "about": "Manages active user sessions securely" },
+            { "name": "Device Access", "about": "Controls which devices can connect to the system" },
+            { "name": "Threat Detection and Response", "about": "Identifies and addresses security incidents" },
+            { "name": "Sharing and Visibility", "about": "Manages data access through permission structures" },
+            { "name": "Use of Encryption", "about": "Protects data through cryptographic methods" }
+          ]
+        },
+        {
+          "name": "Compliant",
+          "tagline": "Compliant solutions follow legal and ethical guidelines.",
+          "considerations": [
+            { "name": "Data Privacy", "about": "Safeguards personal and sensitive information" },
+            { "name": "Localization", "about": "Adapts solutions to regional legal requirements" },
+            { "name": "Company Policies", "about": "Enforces internal organizational standards" },
+            { "name": "Artificial Intelligence", "about": "Ensures ethical AI implementation" },
+            { "name": "Data Entry", "about": "Maintains data integrity and user compliance" },
+            { "name": "Navigation", "about": "Ensures users can access required functions equitably" }
+          ]
+        },
+        {
+          "name": "Reliable",
+          "tagline": "Reliable solutions operate efficiently and dependably, under a range of conditions.",
+          "considerations": [
+            { "name": "Risk Management", "about": "Identifies and mitigates potential disruptions" },
+            { "name": "Failure Mitigation", "about": "Prepares recovery strategies for system outages" },
+            { "name": "Throughput", "about": "Manages transaction volume capacity" },
+            { "name": "Latency", "about": "Ensures acceptable response times" },
+            { "name": "Data Modeling", "about": "Structures data for optimal performance" },
+            { "name": "Data Volume", "about": "Handles growing information requirements" }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "Easy",
+      "tagline": "An easy solution delivers business value fast.",
+      "capabilities": [
+        {
+          "name": "Intentional",
+          "tagline": "Intentional solutions deliver business value immediately and over time.",
+          "considerations": [
+            { "name": "Strategy", "about": "Prioritization; Roadmapping; Governance" },
+            { "name": "Maintainability", "about": "Standard vs Custom; Technical Debt" },
+            { "name": "Readability", "about": "Design Standards; Documentation" }
+          ]
+        },
+        {
+          "name": "Automated",
+          "tagline": "Automated solutions enable the business to get work done faster and at scale.",
+          "considerations": [
+            { "name": "Efficiency", "about": "Process Design; Operational Logic; KPIs" },
+            { "name": "Data Integrity", "about": "Data Handling; Error Handling" }
+          ]
+        },
+        {
+          "name": "Engaging",
+          "tagline": "Engaging solutions delight users and drive adoption.",
+          "considerations": [
+            { "name": "Streamlined", "about": "Application Complexity; Forms; Form Factor" },
+            { "name": "Helpful", "about": "Notifications & Messaging; In-App Guidance; Recognition & Rewards" }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "Adaptable",
+      "tagline": "An adaptable solution evolves with your business.",
+      "capabilities": [
+        {
+          "name": "Resilient",
+          "tagline": "Resilient solutions handle change well.",
+          "considerations": [
+            { "name": "Application Lifecycle Management", "about": "Release Management; Environment Strategy; Testing Strategy" },
+            { "name": "Incident Response", "about": "Time to Recover; Ability to Triage; Monitoring and Alerting" },
+            { "name": "Continuity Planning", "about": "Business Continuity; Technology Continuity" }
+          ]
+        },
+        {
+          "name": "Composable",
+          "tagline": "Composable solutions adjust quickly and with greater stability.",
+          "considerations": [
+            { "name": "Separation of Concerns", "about": "Functional Units; State Management" },
+            { "name": "Interoperability", "about": "Messaging and Eventing; API Management" },
+            { "name": "Packageability", "about": "Loose Coupling; Dependency Management" }
+          ]
+        }
+      ]
+    }
+  ]
+}

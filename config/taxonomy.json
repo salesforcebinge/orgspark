@@ -1,0 +1,85 @@
+{
+  "version": "0.1",
+  "domains": {
+    "DM": {
+      "name": "Data Management",
+      "subdomains": {
+        "DM-01": "Object & field design",
+        "DM-02": "Field usage / unused fields",
+        "DM-03": "Data quality & duplicates",
+        "DM-04": "Storage & large data volumes (LDV)",
+        "DM-05": "Record types & page layout sprawl"
+      }
+    },
+    "SV": {
+      "name": "Security & Visibility",
+      "subdomains": {
+        "SV-01": "Authentication & MFA",
+        "SV-02": "Profiles vs. Permission Set Groups",
+        "SV-03": "OWD, roles & sharing",
+        "SV-04": "Field-level security (FLS)",
+        "SV-05": "Guest / community access",
+        "SV-06": "Compliance & data privacy (GDPR/PII)",
+        "SV-07": "Health Check score"
+      }
+    },
+    "IA": {
+      "name": "Integration Architecture",
+      "subdomains": {
+        "IA-01": "Integration patterns (sync/async)",
+        "IA-02": "Named credentials & secrets",
+        "IA-03": "Connected apps & API users",
+        "IA-04": "Middleware / custom ETL",
+        "IA-05": "API version debt"
+      }
+    },
+    "PS": {
+      "name": "Performance & Scalability",
+      "subdomains": {
+        "PS-01": "SOQL & query performance",
+        "PS-02": "Governor-limit risk",
+        "PS-03": "Triggers & recursion",
+        "PS-04": "Async (batch/queueable/future)",
+        "PS-05": "Flow / automation performance"
+      }
+    },
+    "CD": {
+      "name": "Configuration & Development",
+      "subdomains": {
+        "CD-01": "Flows / Process Builder / Workflow (automation debt)",
+        "CD-02": "Apex code quality & violations",
+        "CD-03": "Test coverage & quality",
+        "CD-04": "Unused / orphaned metadata",
+        "CD-05": "Naming & standards"
+      }
+    },
+    "SG": {
+      "name": "Strategy & Governance",
+      "subdomains": {
+        "SG-01": "Technical governance / CoE",
+        "SG-02": "DevOps & release management",
+        "SG-03": "Sandbox strategy",
+        "SG-04": "Backup & recovery",
+        "SG-05": "Documentation"
+      }
+    },
+    "AI": {
+      "name": "AI & Data Cloud Readiness",
+      "subdomains": {
+        "AI-01": "Data grounding readiness (Data 360)",
+        "AI-02": "Einstein Trust Layer posture",
+        "AI-03": "Agentforce topics/actions hygiene",
+        "AI-04": "Data model fitness for AI"
+      }
+    },
+    "AD": {
+      "name": "Adoption & UX",
+      "subdomains": {
+        "AD-01": "Login / active usage",
+        "AD-02": "Feature adoption vs. licensed",
+        "AD-03": "UI complexity (layouts, clicks)",
+        "AD-04": "Report/dashboard usage vs. stale"
+      }
+    }
+  }
+}
