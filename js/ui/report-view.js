@@ -234,7 +234,7 @@ export function renderResults(container, state, reportHtml, reportData, { onDeep
     legend.className = "hint";
     legend.style.padding = "0 16px";
     legend.innerHTML = 'Sheets marked <b style="color:var(--violet-700)">✦</b> carry the AI reuse-vs-rebuild verdicts (next to each engine verdict).';
-    wbBox.insertBefore(legend, tabs);
+    wbBox.appendChild(legend);
   }
   wb.sheets.forEach((s, i) => {
     const b = document.createElement("button");
