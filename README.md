@@ -6,7 +6,7 @@
 
 orgspark is a zero-install org assessment for Salesforce — a static web page that turns your org's metadata into an architect-grade verdict: what's healthy, what's debt, what to fix first, and *why*, with every rule traceable to documented Salesforce guidance. Scanners tell you what exists. orgspark tells you whether it was built right.
 
-**Live app:** https://salesforcebinge.github.io/orgcloudspark/
+**Live app:** https://salesforcebinge.github.io/orgspark/
 
 ## Why trust it
 
