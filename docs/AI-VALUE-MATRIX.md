@@ -11,7 +11,7 @@ Claude changes the *judgment ceiling*. They never touch.
 | Evidence state | Without Claude | With Claude connected |
 |---|---|---|
 | **Nothing yet** | Nothing to assess. | Nothing changes — Deep pass buttons live on the Results step, which is unreachable without a run. A key alone does zero. |
-| **Uploaded files** (folder / SARIF / Org Check / hardis / resumed signals.json) | Deterministic floor: 77 checks, Dangeometer, review gate, full deliverables. | + Per-domain **Deep pass** (Domain Assessor → Adversarial Verifier over the signals), + **Ask about this** on any finding at the review gate. |
+| **Uploaded files** (folder / SARIF / Org Check / hardis / resumed signals.json) | Deterministic floor: 79 checks, Dangeometer, review gate, full deliverables. | + Per-domain **Deep pass** (Domain Assessor → Adversarial Verifier over the signals), + **Ask about this** on any finding at the review gate. |
 | **Org connected, vitals only** | Same floor, fed by the 10 live queries + limits. | Same additions — signals are signals; the AI doesn't know or care that they came in live. |
 | **Org connected, live deep scan** | Floor fed by live code/flow/VR evidence + vitals. | Same additions, richer input: the fitness judgment is only as good as the signals, and the deep scan gives it the code-shape evidence. |
 | **Merged (uploads + live)** | The fullest floor. | The fullest deep pass. |

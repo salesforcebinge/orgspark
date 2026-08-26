@@ -7,3 +7,9 @@ Account,Score3
 01I01,VaultField3
 01I01,VaultField4
 01I01,VaultField5
+Contact_Record__c,FirstName
+Contact_Record__c,LastName
+Contact_Record__c,Email
+Contact_Record__c,Phone
+Contact_Record__c,MailingCity
+Contact_Record__c,Legacy_Id

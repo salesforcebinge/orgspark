@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>62.0</apiVersion><status>Active</status>
+  <start><object>Contact_Record__c</object><triggerType>RecordAfterSave</triggerType></start>
+  <recordUpdates><name>Stamp_Legacy_Id</name></recordUpdates>
+</Flow>

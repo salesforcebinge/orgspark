@@ -1,3 +1,4 @@
+import { baselineReuse } from "../assess/census-builders.js";
 // orgspark — the De-Mutation Workbook: one structured model, two renders.
 // buildWorkbook() emits { sheets: [{ name, rows }] } consumed by BOTH the
 // on-page preview and the .xlsx writer, so what you preview is what you
@@ -200,15 +201,16 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
     const j = (a) => (a ?? []).join("; ");
     // Reuse verdicts (once approved) become the crown columns on census sheets.
     const withReuse = (rows, headers, mapRow) => {
-      const has = (rows ?? []).some((r) => r.reuse);
-      if (!has) return { headers, row: mapRow };
-      // Insert the AI columns right AFTER the engine Verdict column so the two
-      // verdicts read side by side (SK 2026-08-19).
+      // The rule-based reuse baseline is ALWAYS shown (free, offline); the ✦ AI
+      // columns appear once a reuse pass has run, right beside it so any
+      // override is visible.
+      const hasAI = (rows ?? []).some((r) => r.reuse);
       const at = headers.indexOf("Verdict") + 1 || headers.length;
       const splice = (arr, extra) => [...arr.slice(0, at), ...extra, ...arr.slice(at)];
+      const cols = ["Reuse (rule-based)", ...(hasAI ? ["✦ AI — Reuse Decision", "✦ AI — Rationale / Conditions"] : [])];
       return {
-        headers: splice(headers, ["✦ AI — Reuse Decision", "✦ AI — Rationale / Conditions"]),
-        row: (r) => splice(mapRow(r), [r.reuse ?? "", [r.reuseRationale, r.reuseConditions].filter(Boolean).join(" · ")]),
+        headers: splice(headers, cols),
+        row: (r) => splice(mapRow(r), [baselineReuse(r.flag), ...(hasAI ? [r.reuse ?? "", [r.reuseRationale, r.reuseConditions].filter(Boolean).join(" · ")] : [])]),
       };
     };
     if (inv.apexClasses?.length) {
@@ -329,25 +331,33 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
   }
   if (inv?.objectsOwd?.length) {
     const fieldsByObj = Object.fromEntries((inv.objectFields ?? []).map((o) => [o.name, o]));
-    const objRow = (o) => {
+    const objRow = (o, dm, reuse) => {
       const fld = fieldsByObj[o.name];
       const pct = fld?.customPct ?? null;
       const pctCell = pct === null ? "n/a" : `${pct >= 50 ? "🔴" : pct >= 30 ? "🟡" : "✅"} ${pct}% custom`;
-      return [o.name, o.flag, fld?.customFields ?? "n/a", fld?.totalFields ?? "n/a", pctCell, o.internal, o.external, (o.issues ?? []).join("; ")];
+      // dm=true → custom object → rule-based reuse baseline (+ ✦ AI when run).
+      const reuseCols = dm ? [baselineReuse(o.flag), ...(reuse ? [o.reuse ?? "", [o.reuseRationale, o.reuseConditions].filter(Boolean).join(" · ")] : [])] : [];
+      const base = [o.name, o.flag, ...reuseCols, fld?.customFields ?? "n/a", fld?.totalFields ?? "n/a", pctCell];
+      const dmCols = dm ? [fld?.vrs ?? 0, fld?.flows ?? 0, fld?.extIds ?? 0] : [];
+      return [...base, ...dmCols, o.internal, o.external, (o.issues ?? []).join("; ")];
     };
-    const hdr = ["Object", "Verdict", "Custom Fields", "Total Fields", "Custom %", "OWD (Internal)", "OWD (External)", "Issues"];
+    const hdr = (dm, reuse) => ["Object", "Verdict",
+      ...(dm ? ["Reuse (rule-based)", ...(reuse ? ["✦ AI — Reuse Decision", "✦ AI — Rationale / Conditions"] : [])] : []),
+      "Custom Fields", "Total Fields", "Custom %",
+      ...(dm ? ["VRs", "Flows", "Ext-ID"] : []), "OWD (Internal)", "OWD (External)", "Issues"];
     const std = inv.objectsOwd.filter((o) => !o.custom);
     const cus = inv.objectsOwd.filter((o) => o.custom && !o.managed);
     if (std.length) {
       sheets.push(mkSheet("Standard Objects", "Standard Objects",
-        `${std.length} standard objects — field pressure + sharing model per object`,
-        [hdr, ...std.map(objRow)]));
+        `${std.length} standard objects — custom-field pressure + sharing model per object`,
+        [hdr(false, false), ...std.map((o) => objRow(o, false, false))]));
     }
     if (cus.length) {
       const mgN = inv.objectsOwd.filter((o) => o.managed).length;
+      const cusReuse = cus.some((o) => o.reuse);
       sheets.push(mkSheet("Custom Objects", "Custom Objects",
-        `${cus.length} org-authored custom objects — field pressure + sharing model per object${mgN ? ` (${mgN} managed-package objects listed in Objects & OWD only — their internals are the vendor's)` : ""}`,
-        [hdr, ...cus.map(objRow)]));
+        `${cus.length} org-authored custom objects — fields, validation rules, flows, external IDs + sharing model per object${cusReuse ? " · ✦ AI reuse verdicts applied" : ""}${mgN ? ` (${mgN} managed-package objects in Objects & OWD only — internals are the vendor's)` : ""}`,
+        [hdr(true, cusReuse), ...cus.map((o) => objRow(o, true, cusReuse))]));
     }
   }
   if (inv?.packages?.length) {
@@ -434,8 +444,8 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
     (r) => `${r.length} custom tabs`,
     ["Tab", "Object", "Verdict"], (r) => [r.name, r.object, r.flag]);
   censusSheet("cmdtTypes", "Custom Metadata Types", "Custom Metadata Types",
-    (r) => `${r.length} custom metadata types holding configuration-as-data`,
-    ["Custom Metadata Type", "Label", "Verdict"], (r) => [r.name, r.label, r.flag]);
+    (r) => `${r.length} custom metadata types — configuration-as-data; ${r.filter((x) => !x.flag.startsWith("✅")).length} defined with no records`,
+    ["Custom Metadata Type", "Label", "Records", "Verdict"], (r) => [r.name, r.label, r.records ?? "—", r.flag]);
 
   // ---- Signals ----
   sheets.push({

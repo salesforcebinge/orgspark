@@ -168,10 +168,11 @@ export async function runTests(env) {
   // Two OWD judgments since 2026-08-18 (task #16): internal-open EXPOSURE
   // (Opportunity RW) + external>internal ANOMALY (CustomThing__c).
   check("query: owd judges internal exposure, external-public AND anomaly distinctly",
-    sharing.length === 4
+    sharing.length === 6
     && sharing.some((s) => s.title.includes("Vault__c") && s.title.includes("internal OWD") && s.raw_severity === "high")
     && sharing.some((s) => s.title.includes("Portal__c") && s.title.includes("more open") && s.raw_severity === "high")
-    && sharing.some((s) => s.title.includes("Community__c") && s.title.includes("external OWD is Public") && s.raw_severity === "high"),
+    && sharing.some((s) => s.title.includes("Community__c") && s.title.includes("external OWD is Public") && s.raw_severity === "high")
+    && sharing.some((s) => s.title.includes("Contact_Record__c") && s.title.includes("external OWD is Public") && s.raw_severity === "high"),
     JSON.stringify(sharing.map((s) => s.title)));
   check("query: admin count = row count (6)",
     qsig.some((s) => s.type === "system_admins" && s.metric.value === 6));
@@ -906,6 +907,25 @@ export async function runTests(env) {
   check("reuse: census sheets grow the crown columns after approval",
     apexReuse.rows[0].includes("✦ AI — Reuse Decision")
     && apexReuse.rows.some((r) => r.includes("✦ Rebuild clean")));
+  {
+    const inv2 = {
+      objectsOwd: [
+        { name: "Vault__c", custom: true, managed: false, internal: "ReadWrite", external: "Private", flag: "🟡 Watch", issues: ["org-wide write"] },
+        { name: "Clean__c", custom: true, managed: false, internal: "Private", external: "Private", flag: "✅ OK", issues: [] },
+      ],
+      objectFields: [{ name: "Vault__c", customFields: 162, customPct: 80, vrs: 4, flows: 2, extIds: 1 }],
+    };
+    const co = flaggedComponents(inv2).components.filter((c) => c.kind === "Custom object");
+    check("reuse: custom objects enter the pass (flagged only) with data-model context",
+      co.length === 1 && co[0].name === "Vault__c" && co[0].stats.customFields === 162 && co[0].stats.validationRules === 4);
+    applyVerdicts(inv2, [{ kind: "Custom object", component: "Vault__c", verdict: "Rebuild clean", rationale: "r", conditions: "" }]);
+    check("reuse: custom-object verdict writes back onto the Custom Objects census row",
+      inv2.objectsOwd[0].reuse === "✦ Rebuild clean");
+    const owb = buildWorkbook({ ...wbState, signals: { ...wbState.signals, inventory: { ...inv2, objectsOwd: inv2.objectsOwd } } }, { runLog: [] });
+    const cusSheet = owb.sheets.find((x) => x.name === "Custom Objects");
+    check("reuse: Custom Objects sheet grows ✦ AI columns after object verdicts",
+      !!cusSheet && cusSheet.rows[0].includes("✦ AI — Reuse Decision"));
+  }
   const { buildJudgmentPack } = await import("../export/judgment-pack.js");
   const jp = buildJudgmentPack({ org: "ACME", signals: { meta: { generated: "2026-08-17" }, signals: [], inventory: reuseInv } }, rubric);
   check("judgment pack: rubric + flagged data + instruction, subscription-lane framed",
@@ -1047,6 +1067,72 @@ export async function runTests(env) {
   ], "ACME");
   check("proximity: 41 relationship fields on one object → medium rel_field_proximity",
     proxEnv.signals.some((x) => x.type === "rel_field_proximity" && x.title.includes("Order") && x.title.includes("41")));
+
+  // ---- Data-model fitness folded into the ONE object reuse verdict (Option A) ----
+  {
+    const inv3 = {
+      objectsOwd: [{ name: "Contact_Extra__c", custom: true, managed: false, internal: "Private", external: "Private", flag: "🟡 Watch", issues: [] }],
+      objectFields: [{ name: "Contact_Extra__c", customFields: 20, customPct: 60, vrs: 1, flows: 0, extIds: 0 }],
+      objectFieldNames: [{ object: "Contact_Extra__c", names: ["Email__c", "Phone__c", "FirstName__c", "LastName__c"] }],
+    };
+    const cob = flaggedComponents(inv3).components.find((c) => c.kind === "Custom object");
+    check("fold-in: object payload carries field-name shapes for custom-vs-standard reasoning",
+      Array.isArray(cob.fieldNames) && cob.fieldNames.includes("Email__c"));
+    const { system } = buildReusePrompt({ rubric: { verdicts: [] }, components: [cob], relatedSignals: [], org: "ACME" });
+    check("fold-in: prompt reasons data-model in the SAME verdict (no second one)",
+      system.includes("custom-over-standard") && system.includes("do not invent a second one"));
+  }
+
+  // ---- Data-model smells (data-in-metadata + redundant fields) ----  // ---- Data-model smells (data-in-metadata + redundant fields) ----
+  const smellEnv = audit.parse([
+    ...Array.from({ length: 5 }, (_, i) => ({ path: `metadata/objects/Order__c/fields/Status_${i + 1}__c.field`, text: '<CustomField xmlns="http://x"><type>Text</type><description>d</description></CustomField>' })),
+    { path: "metadata/objects/Order__c/fields/Customer_Email__c.field", text: '<CustomField xmlns="http://x"><type>Email</type><description>d</description></CustomField>' },
+    { path: "metadata/objects/Order__c/fields/CustomerEmail__c.field", text: '<CustomField xmlns="http://x"><type>Email</type><description>d</description></CustomField>' },
+  ], "ACME");
+  check("data-model smell: 5 numbered Status_N fields → data_in_metadata (framed as a question)",
+    smellEnv.signals.some((x) => x.type === "data_in_metadata" && x.title.includes("Status") && x.detail.includes("child object")));
+  check("data-model smell: Customer_Email__c ≈ CustomerEmail__c → redundant_fields",
+    smellEnv.signals.some((x) => x.type === "redundant_fields" && x.title.includes("Order__c")));
+
+  // ---- Deterministic reuse baseline (flag → verdict, free) ----  // ---- Deterministic reuse baseline (flag → verdict, free) ----
+  {
+    const cb = await import("../assess/census-builders.js");
+    check("baseline reuse: flag maps to decision (🔴→Rebuild, 🟡→Validate, ✅→Reuse)",
+      cb.baselineReuse("🔴 Fix") === "Rebuild clean"
+      && cb.baselineReuse("🟡 Watch") === "Validate then reuse"
+      && cb.baselineReuse("✅ OK") === "Reuse as-is");
+    const bwb = buildWorkbook({ ...wbState, signals: { ...wbState.signals, inventory: { apexClasses: [{ name: "X", flag: "🔴 Fix", loc: 10, issues: [] }] } } }, { runLog: [] });
+    const apx = bwb.sheets.find((x) => x.name === "Apex Inventory");
+    check("baseline reuse: rule-based column always present on reuse-eligible sheets (no AI needed)",
+      apx.rows[0].includes("Reuse (rule-based)") && apx.rows.some((r) => r.includes("Rebuild clean")));
+  }
+
+  // ---- Data-model: Custom Objects enriched with VRs/Flows/Ext-ID ----  // ---- Data-model: Custom Objects enriched with VRs/Flows/Ext-ID ----
+  const dmEnv = ingest([
+    { path: "orgspark-input/metadata/objects/Vault__c/fields/Real__c.field", text: '<?xml version="1.0"?><CustomField xmlns="http://x"><fullName>Real__c</fullName><type>Text</type><description>d</description></CustomField>' },
+    { path: "orgspark-input/metadata/objects/Vault__c/fields/ExtKey__c.field", text: '<?xml version="1.0"?><CustomField xmlns="http://x"><fullName>ExtKey__c</fullName><type>Text</type><externalId>true</externalId><description>d</description></CustomField>' },
+    { path: "orgspark-input/metadata/objects/Vault__c/validationRules/VR1.validationRule", text: '<?xml version="1.0"?><ValidationRule xmlns="http://x"><active>true</active><errorConditionFormula>ISBLANK(Name)</errorConditionFormula><errorMessage>m</errorMessage></ValidationRule>' },
+    { path: "orgspark-input/metadata/flows/VaultFlow.flow", text: '<?xml version="1.0"?><Flow xmlns="http://x"><status>Active</status><start><object>Vault__c</object><triggerType>RecordAfterSave</triggerType></start></Flow>' },
+    { path: "orgspark-input/queries/owd.csv", text: "QualifiedApiName,InternalSharingModel,ExternalSharingModel\nVault__c,Private,Private\n" },
+    { path: "orgspark-input/queries/field_inventory.csv", text: "EntityDefinition.QualifiedApiName,QualifiedApiName\nVault__c,Real__c\nVault__c,ExtKey__c\n" },
+  ], "ACME");
+  const vaultRow = (dmEnv.inventory.objectFields ?? []).find((o) => o.name === "Vault__c");
+  check("data-model: object row folds VR count, flow count, external-ID count",
+    !!vaultRow && vaultRow.vrs === 1 && vaultRow.flows === 1 && vaultRow.extIds === 1,
+    JSON.stringify(vaultRow));
+
+  // ---- Showcase: a custom-over-standard object's field shapes reach the fold-in payload ----
+  const csEnv = ingest([
+    { path: "orgspark-input/metadata/objects/Contact_Record__c/fields/Email__c.field", text: '<?xml version="1.0"?><CustomField xmlns="http://x"><fullName>Email__c</fullName><type>Email</type></CustomField>' },
+    { path: "orgspark-input/metadata/objects/Contact_Record__c/fields/FirstName__c.field", text: '<?xml version="1.0"?><CustomField xmlns="http://x"><fullName>FirstName__c</fullName><type>Text</type></CustomField>' },
+    { path: "orgspark-input/queries/owd.csv", text: "QualifiedApiName,InternalSharingModel,ExternalSharingModel\nContact_Record__c,ReadWrite,ReadWrite\n" },
+    { path: "orgspark-input/queries/field_inventory.csv", text: "EntityDefinition.QualifiedApiName,QualifiedApiName\nContact_Record__c,Email__c\nContact_Record__c,FirstName__c\n" },
+  ], "ACME");
+  const csObj = flaggedComponents(csEnv.inventory).components.find((c) => c.name === "Contact_Record__c" && c.kind === "Custom object");
+  check("showcase: custom-over-standard object reaches the ONE reuse verdict with its field shapes",
+    !!csObj && csObj.baseline === "Rebuild clean" && Array.isArray(csObj.fieldNames)
+    && csObj.fieldNames.includes("Email__c") && csObj.fieldNames.includes("FirstName__c"),
+    JSON.stringify(csObj?.fieldNames));
 
   // ---- Release updates, relics, custom settings, code size ----
   const relicEnv = query.parse([

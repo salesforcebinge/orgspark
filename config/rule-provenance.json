@@ -404,6 +404,24 @@
       "basis": "documented (LDV guidance), opinionated (exact cutoffs)",
       "source": "developer.salesforce.com Large Data Volumes best practices; /limits/recordCount endpoint (verified live — approximate counts, numbers only)",
       "note": "SK-approved 2026-08-19 as the one record-adjacent lens: the purpose-built count endpoint reads NUMBERS, never contents — the trust promise ('field definitions yes, contents never') holds."
+    },
+    {
+      "rule": "Reuse-vs-rebuild baseline (health flag → decision)",
+      "basis": "documented (own doctrine)",
+      "source": "orgspark reuse rubric (config/reuse-rubric.json)",
+      "note": "Deterministic, free: ✅→Reuse as-is · 🟡→Validate then reuse · 🔴→Rebuild clean. The AI lane REFINES this — its value is where it overrides the rule with architect judgment, shown beside the baseline."
+    },
+    {
+      "rule": "Data-in-metadata smell (≥4 numbered fields)",
+      "basis": "opinionated (Well-Architected data-model)",
+      "source": "Well-Architected (intentional data model); Salesforce data-modelling guidance",
+      "note": "Repeating Status_1..N fields usually mean rows-as-columns — framed as a question ('was a child object considered?'), never an accusation; sometimes deliberate."
+    },
+    {
+      "rule": "Near-duplicate field names",
+      "basis": "opinionated",
+      "source": "practitioner data-hygiene",
+      "note": "Name-token collision on one object suggests duplication; confirm distinct data before consolidating."
     }
   ]
 }

@@ -127,6 +127,19 @@ function finalizeInventory(inventory) {
       }
     }
   }
+  // ---- Data-model view: fold VR count, flow count and external-ID count onto
+  // each object's census row (SK's ABUS Custom Objects pillar — one clean
+  // per-object row rather than data scattered across sheets). ----
+  if (inventory?.objectFields?.length) {
+    const vrBy = {}; for (const v of inventory.validationRules ?? []) if (v.object) vrBy[v.object] = (vrBy[v.object] ?? 0) + 1;
+    const flowBy = {}; for (const f of inventory.flows ?? []) if (f.object) flowBy[f.object] = (flowBy[f.object] ?? 0) + 1;
+    const extBy = Object.fromEntries((inventory.objectExtIds ?? []).map((r) => [r.object, r.extIds]));
+    for (const o of inventory.objectFields) {
+      o.vrs = vrBy[o.name] ?? 0;
+      o.flows = flowBy[o.name] ?? 0;
+      o.extIds = extBy[o.name] ?? 0;
+    }
+  }
   return extraSignals;
 }
 

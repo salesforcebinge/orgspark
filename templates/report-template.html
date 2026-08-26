@@ -328,8 +328,8 @@ const INV_SECTIONS = [
     (r) => [r.type, r.name, r.detail || "—", r.flag]],
   ["processAutomation", "Process automation", ["Type", "Name", "Object", "Verdict"],
     (r) => [r.type, r.name, r.object || "—", r.flag]],
-  ["cmdtTypes", "Custom metadata types", ["Type", "Label", "Verdict"],
-    (r) => [r.name, r.label || "—", r.flag]],
+  ["cmdtTypes", "Custom metadata types", ["Type", "Label", "Records", "Verdict"],
+    (r) => [r.name, r.label || "—", r.records ?? "—", r.flag]],
   ["recordTypes", "Record types", ["Object", "Count", "Inactive", "Verdict"],
     (r) => [r.object, r.count, r.inactive, r.flag]],
   ["layouts", "Page layouts (screen friction)", ["Layout", "Object", "Fields", "Verdict"],
@@ -360,6 +360,10 @@ function invBadge(flag) {
   const tone = f2.startsWith("✅") ? "ok" : f2.startsWith("🔴") ? "fix" : f2.startsWith("—") ? "na" : "watch";
   return `<span class="inv-badge inv-${tone}">${esc(f2)}</span>`;
 }
+function baselineReuse(flag) {
+  const f = String(flag || "");
+  return f.startsWith("🔴") ? "Rebuild clean" : f.startsWith("🟡") ? "Validate then reuse" : "Reuse as-is";
+}
 function reuseBadge(v) {
   const s2 = String(v || "").replace(/^✦\s*/, "");
   const tone = s2 === "Reuse as-is" ? "ok" : s2 === "Rebuild clean" ? "fix" : "watch";
@@ -373,18 +377,24 @@ function renderInventory(v) {
     if (!rows.length) continue;
     const clean = rows.filter((r) => String(r.flag || "").startsWith("✅")).length;
     const hasReuse = rows.some((r) => r.reuse);
+    const REUSE_KEYS = ["apexClasses", "triggers", "flows", "components", "validationRules", "objectsOwd"];
+    const showReuse = hasReuse && REUSE_KEYS.includes(key);
     const vAt = headers.indexOf("Verdict") + 1 || headers.length;
-    const hdrs = hasReuse ? [...headers.slice(0, vAt), "✦ AI — Reuse", "✦ AI — Why", ...headers.slice(vAt)] : headers;
-    html += `<div class="subhead">${label} — ${rows.length} audited · ${clean} clean${hasReuse ? " · <span style=\"color:var(--v700)\">✦ AI reuse verdicts applied</span>" : ""}</div>
+    // When the AI reuse pass has run, show the rule-based baseline beside the ✦ AI
+    // verdict so any override is visible (report stays lean otherwise — workbook
+    // always carries the baseline).
+    const hdrs = showReuse ? [...headers.slice(0, vAt), "Reuse (rule)", "✦ AI — Reuse", "✦ AI — Why", ...headers.slice(vAt)] : headers;
+    html += `<div class="subhead">${label} — ${rows.length} audited · ${clean} clean${showReuse ? " · <span style=\"color:var(--v700)\">✦ AI reuse verdicts applied</span>" : ""}</div>
       <div style="overflow-x:auto"><table class="inv-table"><thead><tr>${hdrs.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>`;
     html += rows.map((r) => {
       let cells = rowFn(r).map((c) => /^(✅|🟡|🔴)/.test(String(c ?? "")) ? `<td>${invBadge(c)}</td>` : `<td>${esc(c ?? "")}</td>`);
-      if (hasReuse) {
-        const ai = [
+      if (showReuse) {
+        const cols = [
+          `<td style="font-size:11px;color:var(--grey)">${esc(baselineReuse(r.flag))}</td>`,
           r.reuse ? `<td>${reuseBadge(r.reuse)}</td>` : "<td>—</td>",
           `<td style="font-size:11px;color:var(--grey)">${esc([r.reuseRationale, r.reuseConditions].filter(Boolean).join(" · ") || "")}</td>`,
         ];
-        cells = [...cells.slice(0, vAt), ...ai, ...cells.slice(vAt)];
+        cells = [...cells.slice(0, vAt), ...cols, ...cells.slice(vAt)];
       }
       return `<tr>${cells.join("")}</tr>`;
     }).join("");

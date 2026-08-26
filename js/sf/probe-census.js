@@ -362,8 +362,29 @@ export async function runProbeCensus(onStatus) {
 
   await tryProbe("custom metadata types", async () => {
     const rows = await all("tooling", "SELECT QualifiedApiName, Label FROM EntityDefinition WHERE QualifiedApiName LIKE '%__mdt'");
-    inv.cmdtTypes = rows.map((r) => ({ name: r.QualifiedApiName, label: r.Label ?? "",
-      issues: [], flag: "✅ OK" }));
+    // Record count per type reveals "defined but 0 records" = unused config
+    // (SK's ABUS CMDT check). Capped so a big org can't run up the call count.
+    const CAP = 40;
+    inv.cmdtTypes = [];
+    let counted = 0;
+    for (const r of rows) {
+      let records = null;
+      if (counted < CAP) {
+        try { records = (await sfFetch(q("data", `SELECT COUNT() FROM ${r.QualifiedApiName}`))).totalSize ?? null; counted += 1; } catch { /* count unavailable */ }
+      }
+      const empty = records === 0;
+      inv.cmdtTypes.push({ name: r.QualifiedApiName, label: r.Label ?? "", records,
+        issues: empty ? ["defined but 0 records — confirm it's used, or retire it"] : [],
+        flag: empty ? "🟡 Watch" : "✅ OK" });
+    }
+    const empties = inv.cmdtTypes.filter((c) => c.flag !== "✅ OK");
+    if (empties.length) {
+      signals.push(sig(n[0], "DM", "DM-04", "cmdt_unused",
+        `${empties.length} custom metadata type(s) defined with no records`,
+        `Configuration-as-data types holding nothing — dead config or work-in-progress. Confirm or retire: ${empties.slice(0, 5).map((c) => c.name).join(", ")}`,
+        "low", "custom metadata types"));
+      n[0] += 1;
+    }
   });
 
   return { inventory: inv, signals, warnings };

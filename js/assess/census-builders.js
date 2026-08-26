@@ -206,3 +206,14 @@ export function buildUnassessed(discoveredTypes, packages) {
   }
   return rows;
 }
+
+// Deterministic reuse-vs-rebuild baseline: the health flag re-spoken as a
+// takeover decision (free, offline). ✅=carry forward, 🟡=fix then reuse,
+// 🔴=replacing costs less than carrying. The AI lane then REFINES this with
+// architect judgment — its value is where it OVERRIDES the rule (SK 2026-08-20).
+export function baselineReuse(flag) {
+  const f = String(flag ?? "");
+  return f.startsWith("\ud83d\udd34") ? "Rebuild clean"
+    : f.startsWith("\ud83d\udfe1") ? "Validate then reuse"
+    : "Reuse as-is";
+}

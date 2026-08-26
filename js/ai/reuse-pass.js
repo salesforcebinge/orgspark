@@ -6,6 +6,8 @@
 
 import { consentedCall } from "./deep-pass.js";
 
+import { baselineReuse } from "../assess/census-builders.js";
+
 export const REUSE_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -41,16 +43,38 @@ export const REUSE_SCHEMA = {
 export const REUSE_CAP = 50;
 
 // Flagged components across the judged census families, worst-first, capped.
+// Custom objects join their OWD row (custom/managed/sharing) with their field
+// row (fields, custom-%, VRs, flows, external IDs) into one judgeable unit —
+// SK's ABUS pillar applied reuse-vs-rebuild to OBJECTS, not just code.
+function customObjectsForReuse(inventory) {
+  const fldBy = Object.fromEntries((inventory?.objectFields ?? []).map((o) => [o.name, o]));
+  const namesBy = Object.fromEntries((inventory?.objectFieldNames ?? []).map((o) => [o.object, o.names]));
+  return (inventory?.objectsOwd ?? [])
+    .filter((o) => o.custom && !o.managed && o.flag && !o.flag.startsWith("✅"))
+    .map((o) => {
+      const f = fldBy[o.name] ?? {};
+      return {
+        kind: "Custom object", name: o.name, baseline: baselineReuse(o.flag),
+        stats: { customFields: f.customFields ?? null, customPct: f.customPct ?? null,
+          validationRules: f.vrs ?? 0, flows: f.flows ?? 0, externalIds: f.extIds ?? 0,
+          owdInternal: o.internal, owdExternal: o.external },
+        fieldNames: namesBy[o.name] ?? undefined,
+        issues: o.issues ?? [], flag: o.flag,
+      };
+    });
+}
+
 export function flaggedComponents(inventory) {
   const pick = (rows, kind, map) => (rows ?? [])
     .filter((r) => r.flag && !r.flag.startsWith("✅"))
-    .map((r) => ({ kind, ...map(r) }));
+    .map((r) => ({ kind, baseline: baselineReuse(r.flag), ...map(r) }));
   const all = [
     ...pick(inventory?.apexClasses, "Apex class", (r) => ({ name: r.name, stats: { loc: r.loc, isTest: r.isTest, soqlInLoop: r.soqlInLoop, dmlInLoop: r.dmlInLoop, unbounded: r.unbounded, hardcodedIds: r.hardcodedIds }, issues: r.issues, flag: r.flag })),
     ...pick(inventory?.triggers, "Trigger", (r) => ({ name: r.name, stats: { object: r.object, loc: r.loc, hasHandler: r.hasHandler }, issues: r.issues, flag: r.flag })),
     ...pick(inventory?.flows, "Flow", (r) => ({ name: r.name, stats: { type: r.type, status: r.status, elements: r.elements, decisions: r.decisions, loops: r.loops, subflows: r.subflows, dml: r.dml }, issues: r.issues, flag: r.flag })),
     ...pick(inventory?.components, "Component", (r) => ({ name: r.name, stats: { kind: r.kind, loc: r.loc, hasTest: r.hasTest }, issues: r.issues, flag: r.flag })),
     ...pick(inventory?.validationRules, "Validation rule", (r) => ({ name: r.name, stats: { object: r.object, active: r.active, hasMessage: r.hasMessage }, issues: r.issues, flag: r.flag })),
+    ...customObjectsForReuse(inventory),
   ];
   all.sort((a, b) => (a.flag.startsWith("🔴") ? 0 : 1) - (b.flag.startsWith("🔴") ? 0 : 1));
   return { components: all.slice(0, REUSE_CAP), truncated: Math.max(0, all.length - REUSE_CAP) };
@@ -60,6 +84,8 @@ export function buildReusePrompt({ rubric, components, relatedSignals, org }) {
   const system = `You are orgspark's reuse-vs-rebuild judge — a senior Salesforce architect deciding, per component, whether an implementation team should carry it forward.
 THE RUBRIC (follow it exactly):
 ${JSON.stringify(rubric, null, 1)}
+Each component carries a rule-based "baseline" verdict (derived deterministically from its health flag). CONFIRM it when the evidence agrees, or OVERRIDE it when an architect would — and when you override, make the rationale explicitly about WHY the rule is wrong here (e.g. bloated but sound design, or clean-looking but a standard object in disguise). Your value is the override, not the echo.
+For Custom objects, fold DATA-MODEL judgment into the SAME verdict (do not invent a second one): using the field names supplied, weigh (a) custom-over-standard — do these fields replicate a standard object (Contact/Account/Opportunity/Case…) that would have served better?; (b) field bloat — would a child object or fewer fields fit the strategy?; (c) redundancy. Surface these as the rationale behind the one reuse verdict, framed as questions where intent is unknown ("was a standard object considered?"), never as accusations.
 Non-negotiables: judge only from the data supplied; cite the strongest evidence in each rationale; components you cannot judge go in "skipped" with the reason.`;
   const user = JSON.stringify({
     org,
@@ -97,6 +123,7 @@ export function applyVerdicts(inventory, verdicts) {
   const families = [
     ["apexClasses", "Apex class"], ["triggers", "Trigger"], ["flows", "Flow"],
     ["components", "Component"], ["validationRules", "Validation rule"],
+    ["objectsOwd", "Custom object"],
   ];
   let applied = 0;
   for (const [fam, kind] of families) {

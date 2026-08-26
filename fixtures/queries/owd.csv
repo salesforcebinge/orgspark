@@ -4,3 +4,4 @@ Contact,Read,Private
 Vault__c,ReadWrite,Private
 Portal__c,Read,ReadWrite
 Community__c,ReadWrite,ReadWrite
+Contact_Record__c,ReadWrite,ReadWrite

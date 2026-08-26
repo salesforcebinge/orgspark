@@ -442,6 +442,9 @@ export function parse(files, org = "UNKNOWN-ORG") {
       if (/<lookupFilter>[\s\S]*?<active>true<\/active>/.test(f.text)) {
         (fieldsPerObject._lkf ??= {})[obj] = (fieldsPerObject._lkf[obj] ?? 0) + 1;
       }
+      if (/<externalId>true<\/externalId>/.test(f.text)) {
+        (fieldsPerObject._extId ??= {})[obj] = (fieldsPerObject._extId[obj] ?? 0) + 1;
+      }
     } else if (low.endsWith(".layout") || low.endsWith(".layout-meta.xml")) {
       // Screen-friction lens: the layout IS the product for the end user.
       const name = stem(p);
@@ -597,9 +600,59 @@ export function parse(files, org = "UNKNOWN-ORG") {
   const noDesc = fieldsPerObject._noDesc ?? {};
   const noHelp = fieldsPerObject._noHelp ?? {};
   const reqCount = fieldsPerObject._required ?? {};
+  const extIdCount = fieldsPerObject._extId ?? {};
+  if (Object.keys(extIdCount).length) {
+    inv.objectExtIds = Object.entries(extIdCount).map(([object, extIds]) => ({ object, extIds }));
+  }
+  // Bounded field-name shapes per object — lets the AI object judgment reason
+  // about custom-vs-standard and bloat without a token dump (cap 40/object).
+  {
+    const fn = Object.entries(fieldNamesPerObject)
+      .map(([object, set]) => ({ object, names: [...set].slice(0, 40) }))
+      .filter((o) => o.names.length);
+    if (fn.length) inv.objectFieldNames = fn;
+  }
+  // ---- Data-model smells (deterministic, grounded, framed as questions) ----
+  for (const [obj, nameSet] of Object.entries(fieldNamesPerObject)) {
+    const names = [...nameSet];
+    // (a) Data-in-metadata: clusters of numbered fields (Status_1__c … Status_5__c)
+    // usually mean rows-as-columns — model as records, not fields.
+    const stems = {};
+    for (const nm of names) {
+      const base = nm.replace(/_?\d+__c$/i, "").replace(/__c$/i, "");
+      const m = nm.match(/_?(\d+)__c$/i);
+      if (m) (stems[base] ??= []).push(nm);
+    }
+    for (const [base, group] of Object.entries(stems)) {
+      if (group.length >= 4) {
+        signals.push(sig(n[0], "DM", "DM-02", "data_in_metadata",
+          `${obj}: ${group.length} numbered "${base}_N" fields`,
+          `${group.slice(0, 4).join(", ")}… — repeating numbered fields usually mean rows modelled as columns. Was a child object considered? (data-in-metadata smell; verify the design intent).`,
+          "low", `objects/${obj}`, obj, group.length, "fields"));
+        n[0] += 1;
+      }
+    }
+    // (b) Near-duplicate field names on one object → possible redundancy.
+    const norm = (x) => x.toLowerCase().replace(/__c$/, "").replace(/[_\s]/g, "");
+    const seen = {};
+    for (const nm of names) {
+      const k = norm(nm);
+      (seen[k] ??= []).push(nm);
+    }
+    const dups = Object.values(seen).filter((g) => g.length > 1);
+    if (dups.length) {
+      const ex = dups.slice(0, 3).map((g) => g.join("≈")).join(", ");
+      signals.push(sig(n[0], "DM", "DM-01", "redundant_fields",
+        `${obj}: ${dups.length} near-duplicate field name(s)`,
+        `Fields whose names collapse to the same token: ${ex}. Possible duplication — confirm they hold distinct data or consolidate.`,
+        "low", `objects/${obj}`, obj, dups.length, "pairs"));
+      n[0] += 1;
+    }
+  }
   delete fieldsPerObject._noDesc;
   delete fieldsPerObject._noHelp;
   delete fieldsPerObject._required;
+  delete fieldsPerObject._extId;
   for (const [obj, cnt] of Object.entries(reqCount)) {
     if (cnt > 10) {
       signals.push(sig(n[0], "AD", "AD-04", "required_overuse",
