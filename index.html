@@ -91,10 +91,7 @@
       <h1>Gather your <span class="spark">evidence</span></h1>
       <p class="tagline">Every finding cites evidence — this is where it comes from: metadata, code-scan results, and setup vitals, exported read-only from your org. <b>orgspark never reads your business records</b> — the assessment is about how the org is built, not what's in it. Every command retrieves, queries, or analyzes — nothing writes — and you review every script before running it.</p>
     </header>
-    <main>
-      <p class="hint">Just exploring? You don't need any of this yet — <a href="#assess">try the bundled sample</a> to see a full assessment in one click.</p>
-      <div id="options"></div>
-    </main>
+    <main><div id="options"></div></main>
   </div>
 
   <!-- ============ PAGE: Connect ============ -->
@@ -201,7 +198,6 @@
     <header class="hero">
       <h1>The whole journey, <span class="spark">step by step</span></h1>
       <p class="tagline">Click any node — what you do, what you get, what happens next. Solid = the free path · dashed grey = optional · amber = the loops.</p>
-      <p class="hint">Want to skip ahead? <a href="#assess">Try the sample org</a> — the entire flow runs on a bundled example, no org or account needed.</p>
     </header>
 
     <div class="flow-controls">
@@ -226,8 +222,6 @@
       <p class="tagline">Everything you need to run an assessment, door by door — and what to do when something snags.</p>
     </header>
     <main>
-      <p class="hint">Fastest first look: the <b>sample org</b> on the Assess page runs the whole pipeline in one click — no CLI, no org, nothing to install.</p>
-
       <div class="subhead">Door 1 — the evidence script (recommended)</div>
       <details open>
         <summary>Run a read-only script, drag a folder in</summary>
@@ -315,5 +309,6 @@
     <p>MIT · <a href="https://github.com/salesforcebinge/orgspark">GitHub</a> · <a href="selftest.html">self-tests</a> · a <a href="https://salesforcebinge.com">Salesforce Binge</a> project</p>
   </footer>
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/ui/sample-nudge.js"></script>
 </body>
 </html>
