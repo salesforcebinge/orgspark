@@ -119,7 +119,7 @@ function renderGetData(config) {
     num += 1;
     const d = document.createElement("details");
     d.className = "ev-option";
-    if (opt.key === "full") d.open = true;
+    // Accordions load collapsed by default — long text otherwise forces a scroll.
     d.addEventListener("toggle", () => {
       if (!bulk && d.open) {
         bulk = true;
@@ -657,7 +657,8 @@ function syncConnectStates() {
   chip("org-chip", orgOn);
   $("claude-acc").classList.toggle("connected", keyOn);
   $("org-acc").classList.toggle("connected", orgOn);
-  $("claude-acc").open = keyOn || (!keyOn && !orgOn);
+  // Collapsed by default; auto-expand only the connection that's actually active.
+  $("claude-acc").open = keyOn;
   $("org-acc").open = orgOn;
 }
 
