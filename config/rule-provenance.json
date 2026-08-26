@@ -7,421 +7,497 @@
       "rule": "OWD internal Public Read/Write(/Transfer) — high",
       "basis": "documented",
       "source": "architect.salesforce.com/well-architected/trusted/secure",
-      "note": "Well-Architected baseline: Public Read Only at most; Private for sensitive data. Public Read Only itself = acceptable (census note only)."
+      "note": "Well-Architected baseline: Public Read Only at most; Private for sensitive data. Public Read Only itself = acceptable (census note only).",
+      "tier": "documented"
     },
     {
       "rule": "OWD external more open than internal — high",
       "basis": "documented",
       "source": "help.salesforce.com (External OWD)",
-      "note": "Violates the platform constraint (external must be equal or more restrictive) — also a metadata-integrity check."
+      "note": "Violates the platform constraint (external must be equal or more restrictive) — also a metadata-integrity check.",
+      "tier": "documented"
     },
     {
       "rule": "Dangerous permissions: ModifyAllData, ViewAllData, ManageUsers, CustomizeApplication, AuthorApex — high on non-privileged principals",
       "basis": "documented",
       "source": "admin.salesforce.com (2026 MFA enforcement); help.salesforce.com (View All/Modify All overview)",
-      "note": "Matches Salesforce's own privileged-user set subject to phishing-resistant MFA (2026). Admin/integration principals suppressed by design."
+      "note": "Matches Salesforce's own privileged-user set subject to phishing-resistant MFA (2026). Admin/integration principals suppressed by design.",
+      "tier": "documented"
     },
     {
       "rule": "Role hierarchy depth > 10 — medium",
       "basis": "documented",
       "source": "architect.salesforce.com/fundamentals/platform-sharing-architecture",
-      "note": "Verbatim from the primary page (re-verified 2026-08-18): 'As a best practice, keep the role hierarchy to no more than 10 levels of branches in the hierarchy.' Complementary principle: flatten wherever possible. Performance/maintainability, not data exposure."
+      "note": "Verbatim from the primary page (re-verified 2026-08-18): 'As a best practice, keep the role hierarchy to no more than 10 levels of branches in the hierarchy.' Complementary principle: flatten wherever possible. Performance/maintainability, not data exposure.",
+      "tier": "documented"
     },
     {
       "rule": "Stale users > 180 days — medium",
       "basis": "opinionated",
       "source": "trailhead.salesforce.com (User Management); Well-Architected (audit login history regularly)",
-      "note": "Deactivation of departed users is documented; the 180-day number is a practitioner default."
+      "note": "Deactivation of departed users is documented; the 180-day number is a practitioner default.",
+      "tier": "opinionated"
     },
     {
       "rule": "Setup Audit Trail ~180-day retention",
       "basis": "documented",
       "source": "help.salesforce.com (Monitor Setup Changes)",
-      "note": "Download covers 180 days; older entries permanently deleted — export regularly for longer retention."
+      "note": "Download covers 180 days; older entries permanently deleted — export regularly for longer retention.",
+      "tier": "documented"
     },
     {
       "rule": "Remote sites over http:// — high",
       "basis": "documented",
       "source": "help.salesforce.com (Remote Site Settings); Well-Architected (TLS)",
-      "note": "Cleartext transit; migrate to Named Credentials over HTTPS."
+      "note": "Cleartext transit; migrate to Named Credentials over HTTPS.",
+      "tier": "documented"
     },
     {
       "rule": "MFA gaps — high",
       "basis": "documented",
       "source": "help.salesforce.com MFA FAQ; admin.salesforce.com 2026 enforcement",
-      "note": "Contractual since Feb 2022; platform-enforced for direct logins since 2026 — residual findings are exemptions, SSO IdP enforcement, phishing-resistant MFA for privileged users."
+      "note": "Contractual since Feb 2022; platform-enforced for direct logins since 2026 — residual findings are exemptions, SSO IdP enforcement, phishing-resistant MFA for privileged users.",
+      "tier": "documented"
     },
     {
       "rule": "Profiles → permission sets direction — low",
       "basis": "documented (direction), corrected (no deadline)",
       "source": "admin.salesforce.com (Spring '23 permissions); retirement cancellation (secondary sources)",
-      "note": "EOL was announced then cancelled — modernization advisory, never cite a deadline."
+      "note": "EOL was announced then cancelled — modernization advisory, never cite a deadline.",
+      "tier": "documented"
     },
     {
       "rule": "Apex org-wide coverage < 75% — high",
       "basis": "documented",
       "source": "developer.salesforce.com (Apex testing best practices); help KB 000385650",
-      "note": "Production deployment gate, measured in aggregate; every trigger needs some coverage; test classes excluded from the metric."
+      "note": "Production deployment gate, measured in aggregate; every trigger needs some coverage; test classes excluded from the metric.",
+      "tier": "documented"
     },
     {
       "rule": "Classes at 0% coverage — medium",
       "basis": "opinionated",
       "source": "developer.salesforce.com (code coverage best practices)",
-      "note": "No per-class minimum exists; 0% classes drag the aggregate gate. Corrected from high."
+      "note": "No per-class minimum exists; 0% classes drag the aggregate gate. Corrected from high.",
+      "tier": "opinionated"
     },
     {
       "rule": "SOQL/DML inside loops — high",
       "basis": "documented",
       "source": "developer.salesforce.com (Apex governor limit tips); Trailhead bulkification",
-      "note": "Directly tied to the 100-SOQL / 150-DML per-transaction limits."
+      "note": "Directly tied to the 100-SOQL / 150-DML per-transaction limits.",
+      "tier": "documented"
     },
     {
       "rule": "Possibly non-selective SOQL — medium",
       "basis": "documented (reframed)",
       "source": "developer.salesforce.com (LDV best practices)",
-      "note": "Corrected from 'no LIMIT': the documented risk is selectivity — non-selective queries on objects >200K rows throw QueryException."
+      "note": "Corrected from 'no LIMIT': the documented risk is selectivity — non-selective queries on objects >200K rows throw QueryException.",
+      "tier": "documented"
     },
     {
       "rule": "Class length 500/1000 LOC — low/high",
       "basis": "opinionated",
       "source": "PMD ExcessiveClassLength default (1000)",
-      "note": "No platform threshold (only 1 MB/class, 6 MB/org physical limits). Maintainability heuristic."
+      "note": "No platform threshold (only 1 MB/class, 6 MB/org physical limits). Maintainability heuristic.",
+      "tier": "opinionated"
     },
     {
       "rule": "Flow element/decision/subflow thresholds — low/medium",
       "basis": "opinionated",
       "source": "help.salesforce.com (flow limits); admin.salesforce.com (flow best practices)",
-      "note": "The 2,000-element authoring limit was removed in API 57.0; the 2,000 executed-element per-interview runtime limit remains. Thresholds are practitioner defaults."
+      "note": "The 2,000-element authoring limit was removed in API 57.0; the 2,000 executed-element per-interview runtime limit remains. Thresholds are practitioner defaults.",
+      "tier": "opinionated"
     },
     {
       "rule": "Flow DML without fault path — high",
       "basis": "documented",
       "source": "help.salesforce.com (flow fault paths)",
-      "note": "Official best practice: fault paths on every element that can fail."
+      "note": "Official best practice: fault paths on every element that can fail.",
+      "tier": "documented"
     },
     {
       "rule": "Workflow Rules / Process Builder — high",
       "basis": "documented (corrected wording)",
       "source": "help.salesforce.com KB 000389396",
-      "note": "Past END OF SUPPORT (Dec 31, 2025) — still run, no support or bug fixes. Corrected from 'deprecated'; severity raised now the date has passed."
+      "note": "Past END OF SUPPORT (Dec 31, 2025) — still run, no support or bug fixes. Corrected from 'deprecated'; severity raised now the date has passed.",
+      "tier": "documented"
     },
     {
       "rule": "Hardcoded record IDs — medium",
       "basis": "documented",
       "source": "admin.salesforce.com (avoid hard-coding)",
-      "note": "Custom Metadata Types are the documented preferred alternative; IDs differ across orgs."
+      "note": "Custom Metadata Types are the documented preferred alternative; IDs differ across orgs.",
+      "tier": "documented"
     },
     {
       "rule": "Visualforce / Aura — low",
       "basis": "documented (recommendation only)",
       "source": "developer.salesforce.com (Aura components guide; LWC migration guide)",
-      "note": "NOT retired, no EOL date — LWC recommended for all new development. Corrected from 'legacy/deprecated' phrasing."
+      "note": "NOT retired, no EOL date — LWC recommended for all new development. Corrected from 'legacy/deprecated' phrasing.",
+      "tier": "documented"
     },
     {
       "rule": "Old component API versions (Apex/Flow) — low",
       "basis": "documented (corrected)",
       "source": "help.salesforce.com KB 000389618",
-      "note": "Platform API retirements explicitly do NOT apply to Apex/Flow component versions — hygiene only. Integrations calling REST/SOAP/Bulk v31–40 break Summer '28 (that half stays a real, dated risk)."
+      "note": "Platform API retirements explicitly do NOT apply to Apex/Flow component versions — hygiene only. Integrations calling REST/SOAP/Bulk v31–40 break Summer '28 (that half stays a real, dated risk).",
+      "tier": "documented"
     },
     {
       "rule": "Org limits 70% amber / 90% high",
       "basis": "opinionated (behavior documented)",
       "source": "developer.salesforce.com (API limits blog); help KB 000386657",
-      "note": "Salesforce's own example alert tiers are 50/80/90%. API = soft limit (403 on sustained overage); prod data storage degrades past 100%, sandboxes hard-block. Corrected from 'hard failures at 100%'."
+      "note": "Salesforce's own example alert tiers are 50/80/90%. API = soft limit (403 on sustained overage); prod data storage degrades past 100%, sandboxes hard-block. Corrected from 'hard failures at 100%'.",
+      "tier": "principle"
     },
     {
       "rule": "Custom fields ≥100/≥200 per object — medium/high",
       "basis": "opinionated (caps documented)",
       "source": "Salesforce limits reference (official PDF)",
-      "note": "Edition caps: 500 EE / 800 UE-Performance / 100 Professional-Group. 100 is a complexity signal (and the hard cap on Professional)."
+      "note": "Edition caps: 500 EE / 800 UE-Performance / 100 Professional-Group. 100 is a complexity signal (and the hard cap on Professional).",
+      "tier": "principle"
     },
     {
       "rule": "License pools <50% utilised — low",
       "basis": "opinionated",
       "source": "—",
-      "note": "Cost hygiene; no official threshold. Corrected from medium."
+      "note": "Cost hygiene; no official threshold. Corrected from medium.",
+      "tier": "opinionated"
     },
     {
       "rule": "Static resources >1 MB — low (>4 MB — high)",
       "basis": "opinionated (limits documented)",
       "source": "help.salesforce.com (static resources)",
-      "note": "Real limits: 5 MB per resource, 250 MB org total. 1 MB is a page-performance opinion."
+      "note": "Real limits: 5 MB per resource, 250 MB org total. 1 MB is a page-performance opinion.",
+      "tier": "principle"
     },
     {
       "rule": "Inactive duplicate/matching rules — low",
       "basis": "opinionated",
       "source": "Trailhead (duplicate management)",
-      "note": "Feature officially encouraged; confirm third-party dedupe before treating absence as a gap."
+      "note": "Feature officially encouraged; confirm third-party dedupe before treating absence as a gap.",
+      "tier": "opinionated"
     },
     {
       "rule": "CMDTs as configuration-as-data — positive",
       "basis": "documented",
       "source": "developer.salesforce.com (CMDT engineering blog); Trailhead",
-      "note": "Official best practice; records deploy with metadata (unlike custom settings data)."
+      "note": "Official best practice; records deploy with metadata (unlike custom settings data).",
+      "tier": "documented"
     },
     {
       "rule": "Managed packages: subscriber owns OWD/sharing, vendor owns code",
       "basis": "documented",
       "source": "Second-Gen Packaging Dev Guide (editable properties after installation)",
-      "note": "'Default Sharing Model' is editable by BOTH developer and subscriber — the doctrine behind the census labeling."
+      "note": "'Default Sharing Model' is editable by BOTH developer and subscriber — the doctrine behind the census labeling.",
+      "tier": "documented"
     },
     {
       "rule": "Stale reports/dashboards — low",
       "basis": "opinionated",
       "source": "admin.salesforce.com (report spring cleaning)",
-      "note": "Official blog suggests items unused 12+ months as cleanup candidates; check dashboard/subscription usage first."
+      "note": "Official blog suggests items unused 12+ months as cleanup candidates; check dashboard/subscription usage first.",
+      "tier": "opinionated"
     },
     {
       "rule": "Experience sites: DownForMaintenance — watch; UnderConstruction — normal",
       "basis": "documented (corrected)",
       "source": "developer.salesforce.com (Metadata API Network type)",
-      "note": "Corrected: UnderConstruction = never published, normal during build. DownForMaintenance = previously live, now offline — confirm intentional."
+      "note": "Corrected: UnderConstruction = never published, normal during build. DownForMaintenance = previously live, now offline — confirm intentional.",
+      "tier": "documented"
     },
     {
       "rule": "Framework fingerprints (fflib, Nebula, trigger frameworks, force-di, feature flags) — info",
       "basis": "opinionated",
       "source": "community-standard frameworks",
-      "note": "Name/code-based detection with cited evidence; presence AND absence stated. Not a Salesforce standard — engineering-practice posture."
+      "note": "Name/code-based detection with cited evidence; presence AND absence stated. Not a Salesforce standard — engineering-practice posture.",
+      "tier": "opinionated"
     },
     {
       "rule": "Name-vs-grant mismatch (restrictive name holding privileged perms) — high",
       "basis": "opinionated",
       "source": "—",
-      "note": "Intent-vs-configuration check: a principal named 'read only/viewer/restricted' holding privileged permissions misleads whoever assigns by name."
+      "note": "Intent-vs-configuration check: a principal named 'read only/viewer/restricted' holding privileged permissions misleads whoever assigns by name.",
+      "tier": "opinionated"
     },
     {
       "rule": "Fields missing descriptions — low (census detail)",
       "basis": "opinionated",
       "source": "Well-Architected (Intentional); hardis lint:missingattributes parity",
-      "note": "Sanity hygiene: kept out of scoring weight (one aggregated low finding); per-object counts in the census."
+      "note": "Sanity hygiene: kept out of scoring weight (one aggregated low finding); per-object counts in the census.",
+      "tier": "opinionated"
     },
     {
       "rule": "Overloaded page layouts (100+ fields) — medium",
       "basis": "opinionated",
       "source": "—",
-      "note": "Screen-friction/adoption-debt lens: the layout is the product for the end user; no platform limit — practitioner threshold."
+      "note": "Screen-friction/adoption-debt lens: the layout is the product for the end user; no platform limit — practitioner threshold.",
+      "tier": "opinionated"
     },
     {
       "rule": "Validation-rule gauntlets (10+ active per object) — medium",
       "basis": "opinionated",
       "source": "—",
-      "note": "Per-save friction aggregation; threshold is a practitioner default."
+      "note": "Per-save friction aggregation; threshold is a practitioner default.",
+      "tier": "opinionated"
     },
     {
       "rule": "Layout references to missing custom fields — medium",
       "basis": "opinionated",
       "source": "—",
-      "note": "Broken-screen signal; verify against partial retrieves before acting."
+      "note": "Broken-screen signal; verify against partial retrieves before acting.",
+      "tier": "opinionated"
     },
     {
       "rule": "Security Health Check score (live)",
       "basis": "documented",
       "source": "Salesforce Security Health Check (Tooling API)",
-      "note": "Salesforce's own baseline-comparison score, fetched live."
+      "note": "Salesforce's own baseline-comparison score, fetched live.",
+      "tier": "documented"
     },
     {
       "rule": "Record types >12 per object — medium",
       "basis": "opinionated",
       "source": "practitioner community cap (~12-20)",
-      "note": "The judgment question: how many process variants does the strategy require?"
+      "note": "The judgment question: how many process variants does the strategy require?",
+      "tier": "opinionated"
     },
     {
       "rule": "Reports unused 12+ months — low",
       "basis": "documented (guidance)",
       "source": "admin.salesforce.com (report spring cleaning)",
-      "note": "Setup data only (LastRunDate) — no record contents read."
+      "note": "Setup data only (LastRunDate) — no record contents read.",
+      "tier": "documented"
     },
     {
       "rule": "Field-level required >10 per object — medium",
       "basis": "opinionated",
       "source": "—",
-      "note": "Screen-friction lens: prefer VRs/layout requiredness for context-specific needs."
+      "note": "Screen-friction lens: prefer VRs/layout requiredness for context-specific needs.",
+      "tier": "opinionated"
     },
     {
       "rule": "Permission sets with zero assignments — low",
       "basis": "opinionated",
       "source": "—",
-      "note": "Security-model clutter (orphans). Profiles excluded — standard profiles legitimately sit at 0 users."
+      "note": "Security-model clutter (orphans). Profiles excluded — standard profiles legitimately sit at 0 users.",
+      "tier": "opinionated"
     },
     {
       "rule": "External OWD Public Read/Write — high",
       "basis": "documented",
       "source": "architect.salesforce.com/well-architected/trusted/secure",
-      "note": "'Set external OWDs to Private, unless you have a compelling business reason.'"
+      "note": "'Set external OWDs to Private, unless you have a compelling business reason.'",
+      "tier": "documented"
     },
     {
       "rule": "Fields missing help text — census detail",
       "basis": "opinionated",
       "source": "—",
-      "note": "'If you can't explain a field in help text, maybe it doesn't belong' — census column only, no finding."
+      "note": "'If you can't explain a field in help text, maybe it doesn't belong' — census column only, no finding.",
+      "tier": "opinionated"
     },
     {
       "rule": "Unassessed Surface disclosure",
       "basis": "documented (own doctrine)",
       "source": "orgspark honesty model (no-data ≠ healthy)",
-      "note": "Types and platforms present in the org but outside current checks are NAMED, never silently omitted — OmniStudio/CPQ/Industries et al. appear here until packs exist."
+      "note": "Types and platforms present in the org but outside current checks are NAMED, never silently omitted — OmniStudio/CPQ/Industries et al. appear here until packs exist.",
+      "tier": "doctrine"
     },
     {
       "rule": "Triggers at 0% coverage — high (deploy blocker)",
       "basis": "documented",
       "source": "help.salesforce.com (deployment coverage requirements)",
-      "note": "Every trigger must have some coverage to deploy to production — the one per-item gate enforced independently of the 75% aggregate. Detected via ApexClassOrTriggerId prefix 01q (verified live)."
+      "note": "Every trigger must have some coverage to deploy to production — the one per-item gate enforced independently of the 75% aggregate. Detected via ApexClassOrTriggerId prefix 01q (verified live).",
+      "tier": "documented"
     },
     {
       "rule": "Source fidelity: ingested tool outputs are never altered",
       "basis": "documented (own doctrine)",
       "source": "orgspark honesty model",
-      "note": "Findings from Org Check, Code Analyzer, sfdx-hardis and other ingested tools are preserved and cited verbatim (source + artifact on every signal) — orgspark's verdicts sit BESIDE them, never overwrite them. Demo/sample data can never blend into a real org's results."
+      "note": "Findings from Org Check, Code Analyzer, sfdx-hardis and other ingested tools are preserved and cited verbatim (source + artifact on every signal) — orgspark's verdicts sit BESIDE them, never overwrite them. Demo/sample data can never blend into a real org's results.",
+      "tier": "doctrine"
     },
     {
       "rule": "Sharing rules granting ALL external/portal/guest users — high",
       "basis": "documented",
       "source": "Metadata API SharedTo type (allCustomerPortalUsers/allPartnerUsers/guestUser); architect.salesforce.com (least-privilege external access)",
-      "note": "Element names verified against the SharedTo metadata reference 2026-08-18. The rule flags the grant scope, not the business decision — verify a compelling need."
+      "note": "Element names verified against the SharedTo metadata reference 2026-08-18. The rule flags the grant scope, not the business decision — verify a compelling need.",
+      "tier": "documented"
     },
     {
       "rule": "Multiple triggers per object — medium",
       "basis": "documented",
       "source": "developer.salesforce.com (Apex trigger best practices — one trigger per object)",
-      "note": "Execution order across same-object triggers is not guaranteed; consolidate behind a single trigger + handler."
+      "note": "Execution order across same-object triggers is not guaranteed; consolidate behind a single trigger + handler.",
+      "tier": "documented"
     },
     {
       "rule": "Permission-set-group resolution (users via groups; orphan exemption)",
       "basis": "documented",
       "source": "PermissionSetGroupComponent / PermissionSetAssignment.PermissionSetGroupId (schemas verified live 2026-08-18)",
-      "note": "A set delivered through an assigned group is NOT an orphan, and its user reach counts group assignees. Muting is disclosed as a caveat (group-level muted grants not fully queryable); Profile has no Custom column — custom flag resolved via profile-owned PermissionSet.IsCustom."
+      "note": "A set delivered through an assigned group is NOT an orphan, and its user reach counts group assignees. Muting is disclosed as a caveat (group-level muted grants not fully queryable); Profile has no Custom column — custom flag resolved via profile-owned PermissionSet.IsCustom.",
+      "tier": "documented"
     },
     {
       "rule": "Custom profiles with zero active users — low",
       "basis": "opinionated",
       "source": "Optimizer-lineage guidance (unassigned custom profiles)",
-      "note": "Standard profiles exempt (always exist at 0). Consolidation candidates — migrate intent to permission sets."
+      "note": "Standard profiles exempt (always exist at 0). Consolidation candidates — migrate intent to permission sets.",
+      "tier": "opinionated"
     },
     {
       "rule": "Full-admin reach (Modify All Data + Customize Application) — info metric",
       "basis": "opinionated",
       "source": "Optimizer-lineage guidance ('developers should not be Admins'; % users with both perms)",
-      "note": "Escalates past ~5% of active users. Not a defect — a reach number every org should know."
+      "note": "Escalates past ~5% of active users. Not a defect — a reach number every org should know.",
+      "tier": "opinionated"
     },
     {
       "rule": "Admin/integration principals holding admin perms — GREEN",
       "basis": "opinionated (corrected)",
       "source": "orgspark judgment model",
-      "note": "An admin with admin permissions is the system working as designed; the grants stay listed so reach is visible. Yellow is reserved for actual risk (SK directive 2026-08-18)."
+      "note": "An admin with admin permissions is the system working as designed; the grants stay listed so reach is visible. Yellow is reserved for actual risk (SK directive 2026-08-18).",
+      "tier": "opinionated"
     },
     {
       "rule": "Dormant async Apex — low (7-day honesty window)",
       "basis": "documented (window), opinionated (verdict)",
       "source": "help.salesforce.com KB 000383655 (AsyncApexJob purged 7 days after completion); CronTrigger for schedules",
-      "note": "Absence of visible activity means 'no queued/scheduled/recent jobs', NEVER 'unused for a year' — job history only spans ~7 days. Watch + verify, never Fix."
+      "note": "Absence of visible activity means 'no queued/scheduled/recent jobs', NEVER 'unused for a year' — job history only spans ~7 days. Watch + verify, never Fix.",
+      "tier": "principle"
     },
     {
       "rule": "Apex flex queue backlog — medium near cap",
       "basis": "documented",
       "source": "developer.salesforce.com (flex queue holds up to 100 jobs)",
-      "note": "Jobs beyond the 100-cap are rejected; sustained Holding backlog delays all async work."
+      "note": "Jobs beyond the 100-cap are rejected; sustained Holding backlog delays all async work.",
+      "tier": "documented"
     },
     {
       "rule": "Scheduled Apex jobs census (ERROR/BLOCKED → watch)",
       "basis": "documented",
       "source": "CronTrigger object reference (State values)",
-      "note": "Scheduled jobs persist beyond the 7-day job history — the schedule check that keeps the dormancy verdict honest."
+      "note": "Scheduled jobs persist beyond the 7-day job history — the schedule check that keeps the dormancy verdict honest.",
+      "tier": "documented"
     },
     {
       "rule": "Release updates past due date — medium",
       "basis": "documented",
       "source": "ReleaseUpdate Tooling object (Status/DueDate verified live); help.salesforce.com (Manage Release Updates)",
-      "note": "Invocable + past DueDate = overdue; Salesforce eventually force-enables — applying on your own schedule, sandbox-first, is the documented practice."
+      "note": "Invocable + past DueDate = overdue; Salesforce eventually force-enables — applying on your own schedule, sandbox-first, is the documented practice.",
+      "tier": "documented"
     },
     {
       "rule": "S-Controls present — medium",
       "basis": "documented",
       "source": "Salesforce S-Control deprecation (2010); Classic-only execution",
-      "note": "Relic detector: replace with LWC/VF and delete."
+      "note": "Relic detector: replace with LWC/VF and delete.",
+      "tier": "documented"
     },
     {
       "rule": "Custom settings as configuration — low advisory",
       "basis": "documented",
       "source": "developer.salesforce.com (CMDT engineering blog): CMDT records deploy with metadata, custom-setting data does not",
-      "note": "Census + advisory only — custom settings remain supported."
+      "note": "Census + advisory only — custom settings remain supported.",
+      "tier": "documented"
     },
     {
       "rule": "Apex character usage vs 6M — low/medium at 80%",
       "basis": "documented (limit), opinionated (threshold)",
       "source": "Apex governor limits (6 MB org code limit, test classes excluded)",
-      "note": "Live sum via SUM(LengthWithoutComments) includes test classes (SOQL can't filter @isTest) — the metric OVERSTATES usage and says so; medium only at ≥80% with the caveat repeated."
+      "note": "Live sum via SUM(LengthWithoutComments) includes test classes (SOQL can't filter @isTest) — the metric OVERSTATES usage and says so; medium only at ≥80% with the caveat repeated.",
+      "tier": "principle"
     },
     {
       "rule": "Direct config-change % from Setup Audit Trail — low/medium ≥25%",
       "basis": "opinionated (Optimizer-lineage)",
       "source": "Setup Audit Trail actions (Customize/Workflow/Validation/Layout/Field)",
-      "note": "The deck-era heuristic for 'changes potentially made directly in production'. Explicitly says 'disregard if direct config is the deliberate process' — a posture lens, not an accusation."
+      "note": "The deck-era heuristic for 'changes potentially made directly in production'. Explicitly says 'disregard if direct config is the deliberate process' — a posture lens, not an accusation.",
+      "tier": "opinionated"
     },
     {
       "rule": "Record-change automation stack >3 per object — medium",
       "basis": "opinionated",
       "source": "Apex/Flow order-of-execution documentation (no cross-family order guarantee)",
-      "note": "Counts triggers + workflow rules + active record-triggered flows per object; families named in the finding."
+      "note": "Counts triggers + workflow rules + active record-triggered flows per object; families named in the finding.",
+      "tier": "opinionated"
     },
     {
       "rule": "More record types than layouts — low",
       "basis": "opinionated",
       "source": "screen-friction lens (Optimizer-lineage: layouts per record type)",
-      "note": "Process variants without screen variants; census-derived heuristic."
+      "note": "Process variants without screen variants; census-derived heuristic.",
+      "tier": "opinionated"
     },
     {
       "rule": "Relationship fields ≥40 of 50 cap — medium; lookup filters ≥5 — low",
       "basis": "documented (caps), opinionated (thresholds)",
       "source": "Salesforce limits (50 relationship fields/object; 5 active lookup filters default, 15 max via Support)",
-      "note": "Proximity warnings before the platform says no."
+      "note": "Proximity warnings before the platform says no.",
+      "tier": "principle"
     },
     {
       "rule": "Dashboards unreferenced 12+ months — low",
       "basis": "opinionated (Optimizer-lineage)",
       "source": "Dashboard.LastReferencedDate (verified live); admin.salesforce.com report spring cleaning",
-      "note": "Setup data only — no record contents read."
+      "note": "Setup data only — no record contents read.",
+      "tier": "opinionated"
     },
     {
       "rule": "Layouts over ~60 fields — census watch",
       "basis": "opinionated (Optimizer-lineage)",
       "source": "Optimizer guidance (fields on layouts should be < 60)",
-      "note": "Census detail at 61-100; the standing layout_overload signal fires past 100."
+      "note": "Census detail at 61-100; the standing layout_overload signal fires past 100.",
+      "tier": "opinionated"
     },
     {
       "rule": "Agentforce census + graph checks (unreachable topic / unused action / broken reference / dormant bot)",
       "basis": "documented (structure), opinionated (verdicts)",
       "source": "Agentforce Metadata API reference (GenAiPlannerBundle→genAiPluginName; GenAiPlugin→functionName — element names verified against the docs 2026-08-19); graph-lint semantics credited to Muselab's busbar-sf-agentscript (MIT)",
-      "note": "Namespaced references (prebuilt/managed topics & actions) are exempt from missing-reference checks; all graph verdicts are Watch-level — partial retrieves must never produce a false Fix."
+      "note": "Namespaced references (prebuilt/managed topics & actions) are exempt from missing-reference checks; all graph verdicts are Watch-level — partial retrieves must never produce a false Fix.",
+      "tier": "principle"
     },
     {
       "rule": "Bot run-as user disclosure",
       "basis": "documented",
       "source": "BotDefinition.BotUserId (verified live); Well-Architected Agentforce lens (dedicated minimally-permissioned agent user)",
-      "note": "Census discloses the run-as user; deep permission cross-referencing lands with the user-census work."
+      "note": "Census discloses the run-as user; deep permission cross-referencing lands with the user-census work.",
+      "tier": "documented"
     },
     {
       "rule": "LDV: objects ≥1M records — medium; ≥10M — high",
       "basis": "documented (LDV guidance), opinionated (exact cutoffs)",
       "source": "developer.salesforce.com Large Data Volumes best practices; /limits/recordCount endpoint (verified live — approximate counts, numbers only)",
-      "note": "SK-approved 2026-08-19 as the one record-adjacent lens: the purpose-built count endpoint reads NUMBERS, never contents — the trust promise ('field definitions yes, contents never') holds."
+      "note": "SK-approved 2026-08-19 as the one record-adjacent lens: the purpose-built count endpoint reads NUMBERS, never contents — the trust promise ('field definitions yes, contents never') holds.",
+      "tier": "principle"
     },
     {
       "rule": "Reuse-vs-rebuild baseline (health flag → decision)",
       "basis": "documented (own doctrine)",
       "source": "orgspark reuse rubric (config/reuse-rubric.json)",
-      "note": "Deterministic, free: ✅→Reuse as-is · 🟡→Validate then reuse · 🔴→Rebuild clean. The AI lane REFINES this — its value is where it overrides the rule with architect judgment, shown beside the baseline."
+      "note": "Deterministic, free: ✅→Reuse as-is · 🟡→Validate then reuse · 🔴→Rebuild clean. The AI lane REFINES this — its value is where it overrides the rule with architect judgment, shown beside the baseline.",
+      "tier": "doctrine"
     },
     {
       "rule": "Data-in-metadata smell (≥4 numbered fields)",
       "basis": "opinionated (Well-Architected data-model)",
       "source": "Well-Architected (intentional data model); Salesforce data-modelling guidance",
-      "note": "Repeating Status_1..N fields usually mean rows-as-columns — framed as a question ('was a child object considered?'), never an accusation; sometimes deliberate."
+      "note": "Repeating Status_1..N fields usually mean rows-as-columns — framed as a question ('was a child object considered?'), never an accusation; sometimes deliberate.",
+      "tier": "principle"
     },
     {
       "rule": "Near-duplicate field names",
       "basis": "opinionated",
       "source": "practitioner data-hygiene",
-      "note": "Name-token collision on one object suggests duplication; confirm distinct data before consolidating."
+      "note": "Name-token collision on one object suggests duplication; confirm distinct data before consolidating.",
+      "tier": "opinionated"
     }
-  ]
+  ],
+  "tierLegend": {
+    "documented": "The cited Salesforce source specifies the actual rule or threshold being tested.",
+    "principle": "The source documents the practice or platform limit; the specific pass/fail threshold is a practitioner default (tunable).",
+    "opinionated": "A practitioner heuristic — no source fixes the threshold; admitted as such and tunable.",
+    "doctrine": "orgspark's own methodological stance (how it reports), not a Salesforce rule."
+  }
 }

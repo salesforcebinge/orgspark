@@ -956,7 +956,11 @@ export async function runTests(env) {
   const mv = provWb.sheets.find((x) => x.name === "Method & Validation");
   check("provenance: workbook grows the Method & Validation sheet",
     !!mv && mv.rows.length === prov.rules.length + 1
-    && mv.rows.some((r) => String(r[0]).includes("Workflow Rules") && String(r[3]).toLowerCase().includes("end of support")));
+    && mv.rows.some((r) => String(r[0]).includes("Workflow Rules") && String(r[4]).toLowerCase().includes("end of support")));
+  check("provenance: every rule carries a normalized tier + Method sheet shows it",
+    prov.rules.every((r) => ["documented", "principle", "opinionated", "doctrine"].includes(r.tier))
+    && mv.rows[0][1] === "Tier"
+    && mv.rows.some((r) => String(r[1]).includes("Documented principle")));
 
   // ---- Screen-friction pack (adoption-debt lens) ----
   const frEnv = audit.parse([

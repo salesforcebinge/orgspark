@@ -233,7 +233,7 @@ export function renderResults(container, state, reportHtml, reportData, { onDeep
     const legend = document.createElement("p");
     legend.className = "hint";
     legend.style.padding = "0 16px";
-    legend.innerHTML = 'Sheets marked <b style="color:var(--violet-700)">✦</b> carry the AI reuse-vs-rebuild verdicts (next to each engine verdict).';
+    legend.innerHTML = 'Sheets marked <b style="color:var(--violet-700)">✦</b> carry the AI reuse-vs-rebuild verdicts, shown <i>next to</i> each engine verdict. The AI layer only annotates and refines — it never changes the deterministic Dangeometer grade, and every verdict passed your review gate.';
     wbBox.appendChild(legend);
   }
   wb.sheets.forEach((s, i) => {

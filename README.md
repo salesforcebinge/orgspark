@@ -4,7 +4,7 @@
 
 **Judgment where scanners stop.**
 
-orgspark is a zero-install org assessment for Salesforce — a static web page that turns your org's metadata into an architect-grade verdict: what's healthy, what's debt, what to fix first, and *why*, with every rule traceable to documented Salesforce guidance. Scanners tell you what exists. orgspark tells you whether it was built right.
+orgspark is a zero-install org assessment for Salesforce — a static web page that turns your org's metadata into an architect-grade verdict: what's healthy, what's debt, what to fix first, and *why*, with every rule traceable to documented Salesforce guidance. Scanners tell you what exists. orgspark tells you whether it was built right — **the grounded first pass**, equally clear about what it *couldn't* judge (runtime behavior, data volumes, business intent), so a verdict is never mistaken for the last word.
 
 **Live app:** https://salesforcebinge.github.io/orgspark/
 
@@ -60,7 +60,7 @@ An audit log (`runlog.json`) records every AI call and its cost. No key, no call
 
 Objects, fields, flows, agents, sharing rules, code, layouts, permissions — every one is a choice someone made, and most were never revisited. orgspark judges a growing slice of that surface today. The slice it *doesn't* yet judge isn't hidden — it's named, per org, in the **Unassessed Surface**: silence there always means *unassessed, never healthy*. That list is also the honest map of where the judgment goes next. The engine was built to grow into it. This is version one of a long idea.
 
-That idea began as a theory — a piece on the [Galton board](https://medium.com/salesforce-binge/the-galton-board-a-19th-century-machine-teaching-21st-century-salesforce-architecture-5baea774db45), on how an org's shape is set by thousands of small decisions. orgspark assesses the whole car; the **data model** is its engine — the heaviest decision of all — which is why judging objects and fields sits at the heart of it.
+That idea began as a theory — a piece on the [Galton board](https://medium.com/salesforce-binge/the-galton-board-a-19th-century-machine-teaching-21st-century-salesforce-architecture-5baea774db45), on how an org's shape is set by thousands of small decisions. The earliest and heaviest of them is the **data model** — which is why judging objects and fields is the part orgspark looks at hardest.
 
 ## Standing on shoulders
 

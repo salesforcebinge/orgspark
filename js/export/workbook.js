@@ -117,7 +117,7 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
       ["Sheet guide", ""],
       ...guide,
       ["", ""],
-      ["Honesty note", "Findings passed a human review gate. 'No data' never renders as healthy. Generated entirely in your browser."],
+      ["Honesty note", "Findings passed a human review gate. 'No data' never renders as healthy. The optional AI layer only annotates and refines (✦-marked, shown beside each engine verdict) — it never changes the deterministic scorecard. Generated entirely in your browser."],
     ],
   });
 
@@ -356,7 +356,7 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
       const mgN = inv.objectsOwd.filter((o) => o.managed).length;
       const cusReuse = cus.some((o) => o.reuse);
       sheets.push(mkSheet("Custom Objects", "Custom Objects",
-        `${cus.length} org-authored custom objects — fields, validation rules, flows, external IDs + sharing model per object${cusReuse ? " · ✦ AI reuse verdicts applied" : ""}${mgN ? ` (${mgN} managed-package objects in Objects & OWD only — internals are the vendor's)` : ""}`,
+        `${cus.length} org-authored custom objects — fields, validation rules, flows, external IDs + sharing model per object${cusReuse ? " · ✦ AI reuse verdicts applied" : ""}${mgN ? ` (${mgN} managed-package objects in Objects & OWD only — internals are the vendor's)` : ""}. Data-model verdicts here are STRUCTURAL — read from metadata shape, never from your record volumes, growth, skew, or field population (orgspark does not read record contents). Treat them as "worth a look", to confirm against the data you can see.`,
         [hdr(true, cusReuse), ...cus.map((o) => objRow(o, true, cusReuse))]));
     }
   }
@@ -482,11 +482,20 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
 
   // ---- Method & Validation: every rule's provenance (bible parity) ----
   if (cfg.provenance?.rules?.length) {
+    const P = cfg.provenance.rules;
+    // Four honest tiers, most-grounded first. "principle" is the key distinction
+    // (SK/Slackbot): Salesforce guidance is often principle-based, so a source can
+    // back the practice without fixing the exact number — we say so rather than
+    // dressing a practitioner threshold as fully "documented".
+    const ORDER = ["documented", "principle", "opinionated", "doctrine"];
+    const LABEL = { documented: "Documented", principle: "Documented principle*", opinionated: "Opinionated", doctrine: "Doctrine" };
+    const n = (t) => P.filter((r) => r.tier === t).length;
+    const ranked = [...P].sort((a, b) => ORDER.indexOf(a.tier) - ORDER.indexOf(b.tier));
     sheets.push(mkSheet("Method & Validation", "Method & Validation — how the verdicts are grounded",
-      `${cfg.provenance.rules.length} rules audited against official Salesforce documentation (${cfg.provenance.verified}) — each labeled documented (source cited) or opinionated (practitioner default, tunable)`,
+      `${P.length} rules, each classified: Documented (${n("documented")}) — source specifies the actual rule/threshold · Documented principle* (${n("principle")}) — the practice/limit is documented but the exact threshold is a practitioner default · Opinionated (${n("opinionated")}) — a practitioner heuristic, tunable · Doctrine (${n("doctrine")}) — how orgspark reports. *Salesforce guidance is often principle-based; where a source backs the practice but not the number, this tier says so — nothing dresses an opinion as a documented threshold.`,
       [
-        ["Rule / Threshold", "Basis", "Source", "Note"],
-        ...cfg.provenance.rules.map((r) => [r.rule, r.basis, r.source, r.note]),
+        ["Rule / Threshold", "Tier", "Basis (detail)", "Source", "Note"],
+        ...ranked.map((r) => [r.rule, LABEL[r.tier] ?? r.tier, r.basis, r.source, r.note]),
       ]));
   }
 
