@@ -60,7 +60,7 @@ An audit log (`runlog.json`) records every AI call and its cost. No key, no call
 
 Objects, fields, flows, agents, sharing rules, code, layouts, permissions — every one is a choice someone made, and most were never revisited. orgspark judges a growing slice of that surface today. The slice it *doesn't* yet judge isn't hidden — it's named, per org, in the **Unassessed Surface**: silence there always means *unassessed, never healthy*. That list is also the honest map of where the judgment goes next. The engine was built to grow into it. This is version one of a long idea.
 
-That idea began as a theory: a piece on the [Galton board](https://medium.com/salesforce-binge/the-galton-board-a-19th-century-machine-teaching-21st-century-salesforce-architecture-5baea774db45) — the Victorian machine where balls fall through pegs and always settle into the same predictable curve. Every transaction is a ball, every decision a peg, and the shape your org lands in is set by where those pegs were placed. The earliest peg is the **data model** — which is why judging objects and fields is the heart of the engine. **orgspark is the machine built to read the board.**
+That idea began as a theory — a piece on the [Galton board](https://medium.com/salesforce-binge/the-galton-board-a-19th-century-machine-teaching-21st-century-salesforce-architecture-5baea774db45), on how an org's shape is set by thousands of small decisions. orgspark assesses the whole car; the **data model** is its engine — the heaviest decision of all — which is why judging objects and fields sits at the heart of it.
 
 ## Standing on shoulders
 
