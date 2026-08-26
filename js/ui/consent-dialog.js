@@ -29,7 +29,7 @@ export function requestConsent(opts) {
       ["Destination", "api.anthropic.com — directly from your browser (the page's security policy blocks every other host)"],
       ["Input size", opts.inputTokens != null
         ? `${opts.inputTokens.toLocaleString()} tokens (exact, via count_tokens)`
-        : `~${opts.roughTokens.toLocaleString()} tokens (estimate — count_tokens unavailable)`],
+        : `~${opts.roughTokens.toLocaleString()} tokens (worst-case estimate — nothing is sent to Anthropic before you approve; the exact count returns with the response and lands in the run log)`],
       ["Max output", `${opts.maxOutputTokens.toLocaleString()} tokens`],
       ["Cost", `up to ${usd(estimateCostUSD(opts.model, opts.inputTokens ?? opts.roughTokens, opts.maxOutputTokens))} (worst case; actuals land in the run log)`],
       ["Payload SHA-256", opts.sha256.slice(0, 32) + "…"],

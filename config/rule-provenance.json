@@ -22,7 +22,9 @@
       "basis": "documented",
       "source": "admin.salesforce.com (2026 MFA enforcement); help.salesforce.com (View All/Modify All overview)",
       "note": "Matches Salesforce's own privileged-user set subject to phishing-resistant MFA (2026). Admin/integration principals suppressed by design.",
-      "tier": "documented"
+      "tier": "documented",
+      "scoped": true,
+      "scopeNote": "The permission LIST is documented; whether a principal counts as 'admin/integration' (exempt) vs 'non-privileged' (flagged) is orgspark's own name-based classification — it changes WHO gets flagged."
     },
     {
       "rule": "Role hierarchy depth > 10 — medium",
@@ -358,7 +360,9 @@
       "basis": "opinionated (corrected)",
       "source": "orgspark judgment model",
       "note": "An admin with admin permissions is the system working as designed; the grants stay listed so reach is visible. Yellow is reserved for actual risk (SK directive 2026-08-18).",
-      "tier": "opinionated"
+      "tier": "opinionated",
+      "scoped": true,
+      "scopeNote": "orgspark's own 'admin/integration' name classification decides this is expected (GREEN), not flagged."
     },
     {
       "rule": "Dormant async Apex — low (7-day honesty window)",
@@ -499,5 +503,50 @@
     "principle": "The source documents the practice or platform limit; the specific pass/fail threshold is a practitioner default (tunable).",
     "opinionated": "A practitioner heuristic — no source fixes the threshold; admitted as such and tunable.",
     "doctrine": "orgspark's own methodological stance (how it reports), not a Salesforce rule."
-  }
+  },
+  "checkTiers": {
+    "_note": "Conservative by design (v0.5): a check is Documented or Documented-principle ONLY where confidently grounded; every unlisted check defaults to Opinionated so grounding is never overclaimed. Basis (how sourced) is independent of severity (how bad).",
+    "documented": [
+      "SV-01",
+      "SV-02",
+      "SV-03",
+      "SV-11",
+      "SV-15",
+      "SV-18",
+      "CD-01",
+      "CD-03",
+      "CD-06",
+      "CD-07",
+      "CD-08",
+      "CD-10",
+      "CD-11",
+      "CD-14",
+      "IA-03"
+    ],
+    "principle": [
+      "SV-04",
+      "SV-07",
+      "SV-08",
+      "SV-12",
+      "SV-13",
+      "SV-14",
+      "CD-02",
+      "CD-04",
+      "CD-09",
+      "CD-15",
+      "CD-16",
+      "CD-17",
+      "CD-18",
+      "DM-03",
+      "DM-04",
+      "DM-08",
+      "PS-01",
+      "PS-02",
+      "PS-03",
+      "PS-05",
+      "PS-06",
+      "PS-07"
+    ]
+  },
+  "scopedLegend": "A rule marked scoped (⚑) cites a real source for the practice, but orgspark's own detection logic decides WHO gets flagged (e.g. who counts as 'non-privileged'). Orthogonal to tier — the source backs the practice, the scope is ours."
 }

@@ -961,6 +961,9 @@ export async function runTests(env) {
     prov.rules.every((r) => ["documented", "principle", "opinionated", "doctrine"].includes(r.tier))
     && mv.rows[0][1] === "Tier"
     && mv.rows.some((r) => String(r[1]).includes("Documented principle")));
+  check("basis: Exec Summary + Findings surface the provenance tier at the point of consumption (v0.5)",
+    !!provWb.sheets.find((x) => x.name === "Exec Summary")?.rows[0].includes("Basis")
+    && !!provWb.sheets.find((x) => x.name === "Findings")?.rows[0].includes("Basis"));
 
   // ---- Screen-friction pack (adoption-debt lens) ----
   const frEnv = audit.parse([
@@ -1101,14 +1104,17 @@ export async function runTests(env) {
   // ---- Deterministic reuse baseline (flag → verdict, free) ----  // ---- Deterministic reuse baseline (flag → verdict, free) ----
   {
     const cb = await import("../assess/census-builders.js");
-    check("baseline reuse: flag maps to decision (🔴→Rebuild, 🟡→Validate, ✅→Reuse)",
-      cb.baselineReuse("🔴 Fix") === "Rebuild clean"
-      && cb.baselineReuse("🟡 Watch") === "Validate then reuse"
-      && cb.baselineReuse("✅ OK") === "Reuse as-is");
+    check("baseline reuse: what-must-change, never a deterministic Rebuild (v0.5)",
+      cb.baselineReuse("✅ OK") === "Reuse as-is"
+      && cb.baselineReuse("🔴 Fix", ["external OWD Public Read/Write"]) === "Reuse — fix in place"
+      && cb.baselineReuse("🔴 Fix", ["120 custom fields — bloat"]) === "Reuse with rework"
+      && cb.baselineReuse("🔴 Fix", ["field shape not captured"]) === "Insufficient data — review"
+      && cb.baselineReuse("🔴 Fix", []) === "Review — needs judgment");
     const bwb = buildWorkbook({ ...wbState, signals: { ...wbState.signals, inventory: { apexClasses: [{ name: "X", flag: "🔴 Fix", loc: 10, issues: [] }] } } }, { runLog: [] });
     const apx = bwb.sheets.find((x) => x.name === "Apex Inventory");
-    check("baseline reuse: rule-based column always present on reuse-eligible sheets (no AI needed)",
-      apx.rows[0].includes("Reuse (rule-based)") && apx.rows.some((r) => r.includes("Rebuild clean")));
+    check("baseline reuse: rule-based column present; unclassifiable 🔴 → Review, not a confident Rebuild",
+      apx.rows[0].includes("Reuse (rule-based)") && apx.rows.some((r) => r.includes("Review — needs judgment"))
+      && !apx.rows.some((r) => r.includes("Rebuild clean")));
   }
 
   // ---- Data-model: Custom Objects enriched with VRs/Flows/Ext-ID ----  // ---- Data-model: Custom Objects enriched with VRs/Flows/Ext-ID ----
@@ -1134,7 +1140,7 @@ export async function runTests(env) {
   ], "ACME");
   const csObj = flaggedComponents(csEnv.inventory).components.find((c) => c.name === "Contact_Record__c" && c.kind === "Custom object");
   check("showcase: custom-over-standard object reaches the ONE reuse verdict with its field shapes",
-    !!csObj && csObj.baseline === "Rebuild clean" && Array.isArray(csObj.fieldNames)
+    !!csObj && csObj.baseline === "Reuse — fix in place" && Array.isArray(csObj.fieldNames)
     && csObj.fieldNames.includes("Email__c") && csObj.fieldNames.includes("FirstName__c"),
     JSON.stringify(csObj?.fieldNames));
 

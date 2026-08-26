@@ -2,7 +2,7 @@
 // citation check → Adversarial Verifier → surviving findings + rejected log.
 // A consent gate precedes EVERY call. Every call lands in the run log.
 
-import { createMessage, countTokens, roughTokens } from "./client.js";
+import { createMessage, roughTokens } from "./client.js";
 import { ASSESSOR_SCHEMA, VERIFIER_SCHEMA } from "./schema.js";
 import { buildAssessorPrompt, buildVerifierPrompt, rejectInventedCitations } from "./prompts.js";
 import { logCall, sha256 } from "./run-log.js";
@@ -14,13 +14,19 @@ export async function consentedCall({ purpose, model, system, user, schema, offe
   const payloadJson = JSON.stringify({ system, user_message: JSON.parse(user) }, null, 2);
   const hash = await sha256(payloadJson);
   const messages = [{ role: "user", content: user }];
-  const exact = await countTokens({ model, system, messages });
+  // TRUST (v0.5, adversarial review): NOTHING is sent to Anthropic before consent —
+  // not even a token count. The old flow called /count_tokens first, which put the
+  // payload on the wire before the user approved it. Now the consent screen shows a
+  // LOCAL worst-case estimate; the exact input-token count returns with the response
+  // (usage) and lands in the run log. "Nothing leaves this tab until you approve" is
+  // now literally true.
+  const estTokens = roughTokens(system + user);
 
   let autoApproveVerifier = false;
   if (!autoApproved) {
     const consent = await requestConsent({
       purpose, model, payloadJson,
-      inputTokens: exact, roughTokens: roughTokens(system + user),
+      inputTokens: null, roughTokens: estTokens,
       maxOutputTokens: MAX_OUTPUT, sha256: hash, offerAutoApproveVerifier,
     });
     if (!consent.approved) return { cancelled: true };
@@ -36,12 +42,14 @@ export async function consentedCall({ purpose, model, system, user, schema, offe
       onProgress: (n) => onStatus?.(`${purpose} — ${n.toLocaleString()} tokens generated…`),
     });
   } catch (e) {
-    logCall({ purpose, model, payloadHash: hash, inputTokens: exact, outputTokens: null, status: `error: ${e.message}`, durationMs: Math.round(performance.now() - t0) });
+    // Truncate the error text — an API error can echo the request body back, and
+    // the run log must never reintroduce payload content it deliberately doesn't hold.
+    logCall({ purpose, model, payloadHash: hash, inputTokens: estTokens, outputTokens: null, status: `error: ${String(e.message ?? "").slice(0, 160)}`, durationMs: Math.round(performance.now() - t0) });
     throw e;
   }
   logCall({
     purpose, model, payloadHash: hash,
-    inputTokens: result.usage?.input_tokens ?? exact,
+    inputTokens: result.usage?.input_tokens ?? estTokens,
     outputTokens: result.usage?.output_tokens ?? null,
     status: result.ok ? "ok" : result.refusal ? "refusal" : result.truncated ? "max_tokens" : "parse_error",
     durationMs: Math.round(performance.now() - t0),

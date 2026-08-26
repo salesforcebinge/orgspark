@@ -124,14 +124,21 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
   // ---- Exec Summary ----
   const ranked = [...F].sort((a, b) =>
     (PRI_ORDER[a.priority] ?? 9) - (PRI_ORDER[b.priority] ?? 9) || (a.id ?? "").localeCompare(b.id ?? ""));
-  sheets.push({
-    name: "Exec Summary",
-    rows: [
-      ["Priority", "Id", "Domain", "Title", "Risk", "Value", "Effort", "Est days", "Timeline", "Business benefit"],
-      ...ranked.map((f) => [f.priority, f.id, f.domain, f.title, f.risk, f.value, f.effort,
+  // Basis = how grounded the finding is (independent of severity). Weakest-link:
+  // a check is Documented/Principle only where confidently grounded, else Opinionated
+  // (conservative default — grounding is never overclaimed). Surfaced at the point of
+  // consumption so a documented platform rule reads distinct from a heuristic (v0.5).
+  const CT = cfg.provenance?.checkTiers ?? {};
+  const BASIS_LABEL = { documented: "Documented", principle: "Documented principle", opinionated: "Opinionated" };
+  const findingBasis = (f) => BASIS_LABEL[(CT.documented ?? []).includes(f.check) ? "documented"
+    : (CT.principle ?? []).includes(f.check) ? "principle" : "opinionated"];
+  sheets.push(mkSheet("Exec Summary", "Exec Summary — the verdict, ranked",
+    "Basis (how a finding is grounded) is INDEPENDENT of Priority (how urgent). A P1 can be Opinionated (an urgent practitioner call) and a low-priority item can be Documented (a platform rule) — that is honesty, not inconsistency. Documented = the cited source fixes the rule/threshold · Documented principle = the practice is documented but the exact threshold is a practitioner default · Opinionated = a practitioner heuristic (also the conservative default where grounding isn't certain). See the Method & Validation sheet for the per-rule sources.",
+    [
+      ["Priority", "Basis", "Id", "Domain", "Title", "Risk", "Value", "Effort", "Est days", "Timeline", "Business benefit"],
+      ...ranked.map((f) => [f.priority, findingBasis(f), f.id, f.domain, f.title, f.risk, f.value, f.effort,
         days(f), f.timeline ?? "", f.business_benefit ?? ""]),
-    ],
-  });
+    ]));
 
   // ---- Dangeometer ----
   sheets.push({
@@ -158,12 +165,12 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
   sheets.push({
     name: "Findings",
     rows: [
-      ["Id", "Domain", "Subdomain", "Priority", "Risk", "Value", "Effort", "Est days", "Timeline",
+      ["Id", "Domain", "Subdomain", "Basis", "Priority", "Risk", "Value", "Effort", "Est days", "Timeline",
         "WAF pillar", "WAF anti-pattern", "Title", "Observation", "Recommendation", "Business benefit",
         "Signals", "Evidence", "Confidence"],
       ...ranked.map((f) => {
         const wa = f.well_architected ?? {};
-        return [f.id, f.domain, f.subdomain, f.priority, f.risk, f.value, f.effort, days(f),
+        return [f.id, f.domain, f.subdomain, findingBasis(f), f.priority, f.risk, f.value, f.effort, days(f),
           f.timeline ?? "", wa.pillar ?? "", wa.antipattern ?? "", f.title, f.observation ?? "",
           f.recommendation ?? "", f.business_benefit ?? "", (f.signals ?? []).join(", "),
           (f.evidence ?? []).map((e) => `${e.source}: ${e.ref}`).join("; "), f.confidence ?? ""];
@@ -210,7 +217,7 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
       const cols = ["Reuse (rule-based)", ...(hasAI ? ["✦ AI — Reuse Decision", "✦ AI — Rationale / Conditions"] : [])];
       return {
         headers: splice(headers, cols),
-        row: (r) => splice(mapRow(r), [baselineReuse(r.flag), ...(hasAI ? [r.reuse ?? "", [r.reuseRationale, r.reuseConditions].filter(Boolean).join(" · ")] : [])]),
+        row: (r) => splice(mapRow(r), [baselineReuse(r.flag, r.issues), ...(hasAI ? [r.reuse ?? "", [r.reuseRationale, r.reuseConditions].filter(Boolean).join(" · ")] : [])]),
       };
     };
     if (inv.apexClasses?.length) {
@@ -335,8 +342,12 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
       const fld = fieldsByObj[o.name];
       const pct = fld?.customPct ?? null;
       const pctCell = pct === null ? "n/a" : `${pct >= 50 ? "🔴" : pct >= 30 ? "🟡" : "✅"} ${pct}% custom`;
-      // dm=true → custom object → rule-based reuse baseline (+ ✦ AI when run).
-      const reuseCols = dm ? [baselineReuse(o.flag), ...(reuse ? [o.reuse ?? "", [o.reuseRationale, o.reuseConditions].filter(Boolean).join(" · ")] : [])] : [];
+      // dm=true → custom object → issue-aware rule-based reuse baseline (+ ✦ AI when run).
+      // If the field shape wasn't captured, the deterministic tier CANNOT judge reuse — it
+      // says so rather than issuing a confident verdict on absent data (v0.5, adversarial review).
+      const noShape = !fld || fld.customFields == null;
+      const baseVerdict = noShape ? "Insufficient data — review" : baselineReuse(o.flag, o.issues);
+      const reuseCols = dm ? [baseVerdict, ...(reuse ? [o.reuse ?? "", [o.reuseRationale, o.reuseConditions].filter(Boolean).join(" · ")] : [])] : [];
       const base = [o.name, o.flag, ...reuseCols, fld?.customFields ?? "n/a", fld?.totalFields ?? "n/a", pctCell];
       const dmCols = dm ? [fld?.vrs ?? 0, fld?.flows ?? 0, fld?.extIds ?? 0] : [];
       return [...base, ...dmCols, o.internal, o.external, (o.issues ?? []).join("; ")];
@@ -473,7 +484,7 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
   if (inv?.discoveredUnassessed?.length) {
     const rows = inv.discoveredUnassessed;
     sheets.push(mkSheet("Unassessed Surface", "Unassessed Surface - what this assessment did NOT judge",
-      rows.length + " metadata types / platforms present in the org but outside orgspark's current checks - silence here means UNASSESSED, never healthy",
+      rows.length + " metadata types / platforms present in the org but outside orgspark's current checks - silence here means UNASSESSED, never healthy. Each note is a QUESTION to raise with your team, not a risk rating - this sheet deliberately carries no severity or verdict.",
       [
         ["Kind", "What", "Note"],
         ...rows.map((r) => [r.kind, r.name, r.note]),
@@ -491,11 +502,13 @@ export function buildWorkbook(state, { runLog = [] } = {}) {
     const LABEL = { documented: "Documented", principle: "Documented principle*", opinionated: "Opinionated", doctrine: "Doctrine" };
     const n = (t) => P.filter((r) => r.tier === t).length;
     const ranked = [...P].sort((a, b) => ORDER.indexOf(a.tier) - ORDER.indexOf(b.tier));
+    const scopedN = P.filter((r) => r.scoped).length;
     sheets.push(mkSheet("Method & Validation", "Method & Validation — how the verdicts are grounded",
-      `${P.length} rules, each classified: Documented (${n("documented")}) — source specifies the actual rule/threshold · Documented principle* (${n("principle")}) — the practice/limit is documented but the exact threshold is a practitioner default · Opinionated (${n("opinionated")}) — a practitioner heuristic, tunable · Doctrine (${n("doctrine")}) — how orgspark reports. *Salesforce guidance is often principle-based; where a source backs the practice but not the number, this tier says so — nothing dresses an opinion as a documented threshold.`,
+      `${P.length} rules, each classified: Documented (${n("documented")}) — source specifies the actual rule/threshold · Documented principle* (${n("principle")}) — the practice/limit is documented but the exact threshold is a practitioner default · Opinionated (${n("opinionated")}) — a practitioner heuristic, tunable · Doctrine (${n("doctrine")}) — how orgspark reports. *Salesforce guidance is often principle-based; where a source backs the practice but not the number, this tier says so — nothing dresses an opinion as a documented threshold.${scopedN ? ` ⚑ (${scopedN}) = the source backs the practice, but orgspark's own logic decides WHO gets flagged (e.g. who counts as "non-privileged") — orthogonal to tier.` : ""}`,
       [
         ["Rule / Threshold", "Tier", "Basis (detail)", "Source", "Note"],
-        ...ranked.map((r) => [r.rule, LABEL[r.tier] ?? r.tier, r.basis, r.source, r.note]),
+        ...ranked.map((r) => [r.rule, (LABEL[r.tier] ?? r.tier) + (r.scoped ? " ⚑" : ""), r.basis, r.source,
+          r.scoped ? `${r.note} ⚑ SCOPE: ${r.scopeNote}` : r.note]),
       ]));
   }
 

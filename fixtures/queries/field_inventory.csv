@@ -13,3 +13,7 @@ Contact_Record__c,Email
 Contact_Record__c,Phone
 Contact_Record__c,MailingCity
 Contact_Record__c,Legacy_Id
+Project_Task__c,Status
+Project_Task__c,DueDate
+Project_Task__c,Priority
+Project_Task__c,EstimateHours

@@ -54,7 +54,7 @@ function customObjectsForReuse(inventory) {
     .map((o) => {
       const f = fldBy[o.name] ?? {};
       return {
-        kind: "Custom object", name: o.name, baseline: baselineReuse(o.flag),
+        kind: "Custom object", name: o.name, baseline: (f.customFields == null ? "Insufficient data — review" : baselineReuse(o.flag, o.issues)),
         stats: { customFields: f.customFields ?? null, customPct: f.customPct ?? null,
           validationRules: f.vrs ?? 0, flows: f.flows ?? 0, externalIds: f.extIds ?? 0,
           owdInternal: o.internal, owdExternal: o.external },
@@ -67,7 +67,7 @@ function customObjectsForReuse(inventory) {
 export function flaggedComponents(inventory) {
   const pick = (rows, kind, map) => (rows ?? [])
     .filter((r) => r.flag && !r.flag.startsWith("✅"))
-    .map((r) => ({ kind, baseline: baselineReuse(r.flag), ...map(r) }));
+    .map((r) => ({ kind, baseline: baselineReuse(r.flag, r.issues), ...map(r) }));
   const all = [
     ...pick(inventory?.apexClasses, "Apex class", (r) => ({ name: r.name, stats: { loc: r.loc, isTest: r.isTest, soqlInLoop: r.soqlInLoop, dmlInLoop: r.dmlInLoop, unbounded: r.unbounded, hardcodedIds: r.hardcodedIds }, issues: r.issues, flag: r.flag })),
     ...pick(inventory?.triggers, "Trigger", (r) => ({ name: r.name, stats: { object: r.object, loc: r.loc, hasHandler: r.hasHandler }, issues: r.issues, flag: r.flag })),
@@ -84,7 +84,7 @@ export function buildReusePrompt({ rubric, components, relatedSignals, org }) {
   const system = `You are orgspark's reuse-vs-rebuild judge — a senior Salesforce architect deciding, per component, whether an implementation team should carry it forward.
 THE RUBRIC (follow it exactly):
 ${JSON.stringify(rubric, null, 1)}
-Each component carries a rule-based "baseline" verdict (derived deterministically from its health flag). CONFIRM it when the evidence agrees, or OVERRIDE it when an architect would — and when you override, make the rationale explicitly about WHY the rule is wrong here (e.g. bloated but sound design, or clean-looking but a standard object in disguise). Your value is the override, not the echo.
+Each component carries a deterministic "baseline" verdict derived from WHAT MUST CHANGE (e.g. "Reuse — fix in place" for config, "Reuse with rework" for structural, "Insufficient data — review" when the shape wasn't captured). The free tier deliberately NEVER says "Rebuild" — a rebuild call needs judgment and must pass the review gate, so you (behind that gate) are the ONLY layer allowed to escalate to "Rebuild clean". Do so sparingly and only when the object's core IDENTITY is wrong for its role (e.g. a custom object that duplicates a standard Contact/Account/Case) — not for fixable config or bloat. CONFIRM the baseline when evidence agrees, OVERRIDE it when an architect would, and make the rationale explicitly about WHY. Never assert "bloat", "rebuild" or "unused" on absent data.
 For Custom objects, fold DATA-MODEL judgment into the SAME verdict (do not invent a second one): using the field names supplied, weigh (a) custom-over-standard — do these fields replicate a standard object (Contact/Account/Opportunity/Case…) that would have served better?; (b) field bloat — would a child object or fewer fields fit the strategy?; (c) redundancy. Surface these as the rationale behind the one reuse verdict, framed as questions where intent is unknown ("was a standard object considered?"), never as accusations. CRITICAL: you have NOT seen record volumes, growth, skew, or field population — only the metadata shape. Reason from structure alone, never assert "bloat" or "unused" as fact; say what the shape suggests and what the architect should confirm against their actual data.
 Non-negotiables: judge only from the data supplied; cite the strongest evidence in each rationale; components you cannot judge go in "skipped" with the reason.`;
   const user = JSON.stringify({

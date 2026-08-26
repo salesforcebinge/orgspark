@@ -360,9 +360,15 @@ function invBadge(flag) {
   const tone = f2.startsWith("✅") ? "ok" : f2.startsWith("🔴") ? "fix" : f2.startsWith("—") ? "na" : "watch";
   return `<span class="inv-badge inv-${tone}">${esc(f2)}</span>`;
 }
-function baselineReuse(flag) {
+function baselineReuse(flag, issues) {
+  // Mirror of census-builders.baselineReuse (v0.5): what-must-change, never "Rebuild".
   const f = String(flag || "");
-  return f.startsWith("🔴") ? "Rebuild clean" : f.startsWith("🟡") ? "Validate then reuse" : "Reuse as-is";
+  if (f.startsWith("✅")) return "Reuse as-is";
+  const text = (Array.isArray(issues) ? issues.join(" · ") : String(issues || "")).toLowerCase();
+  if (/not captured|not retrieved|insufficient|no field data|shape unknown/.test(text)) return "Insufficient data — review";
+  if (/field|bloat|number|rows.?as.?columns|redundant|external.?id|\bloc\b|>\s*1000|handler|in loop|record type|layout|soql|dml|selectiv|\belement|decision|subflow|lookup/.test(text)) return "Reuse with rework";
+  if (/shar|owd|grant|public read|public\/|private access|permission|orphan|no active|zero assign|consolidat|missing description|help text|http:\/\/|unencrypt|end of support|deprecat|hardcoded|fault path/.test(text)) return "Reuse — fix in place";
+  return "Review — needs judgment";
 }
 function reuseBadge(v) {
   const s2 = String(v || "").replace(/^✦\s*/, "");
@@ -390,7 +396,7 @@ function renderInventory(v) {
       let cells = rowFn(r).map((c) => /^(✅|🟡|🔴)/.test(String(c ?? "")) ? `<td>${invBadge(c)}</td>` : `<td>${esc(c ?? "")}</td>`);
       if (showReuse) {
         const cols = [
-          `<td style="font-size:11px;color:var(--grey)">${esc(baselineReuse(r.flag))}</td>`,
+          `<td style="font-size:11px;color:var(--grey)">${esc(baselineReuse(r.flag, r.issues))}</td>`,
           r.reuse ? `<td>${reuseBadge(r.reuse)}</td>` : "<td>—</td>",
           `<td style="font-size:11px;color:var(--grey)">${esc([r.reuseRationale, r.reuseConditions].filter(Boolean).join(" · ") || "")}</td>`,
         ];

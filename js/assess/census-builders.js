@@ -192,28 +192,61 @@ export const PLATFORM_NS = {
   HealthCloudGA: "Health Cloud", sf_chttr_apps: "Chatter Apps",
 };
 
+// Curated "worth asking about" prompts \u2014 framed as QUESTIONS, never risk ratings
+// (Slackbot v0.5). The sheet's value is honest silence, so a note must PROMPT
+// inquiry, never imply an assessed verdict: no severity words, no High/Med/Low,
+// no colour. The row flag is a neutral marker (\u25ab\ufe0f), not a Watch/Fix.
+const UNASSESSED_ASK = {
+  Territory2: "Territory management can widen record access \u2014 worth asking your team whether territory rules expand sharing.",
+  Territory2Model: "Territory management can widen record access \u2014 worth asking whether the active model expands sharing.",
+  Territory2Rule: "Territory assignment rules grant access at scale \u2014 worth confirming their scope with your team.",
+  MilestoneType: "Entitlement/service milestones drive case SLAs \u2014 worth asking whether their logic still matches the support model.",
+  EntitlementProcess: "Entitlement processes drive SLA timers \u2014 worth asking whether they still match the support model.",
+  Document: "Classic Documents are a legacy store \u2014 worth asking whether anything still depends on them.",
+  Report: "Report folder sharing isn't inspected \u2014 worth asking whether any folder over-exposes data.",
+  Dashboard: "Dashboard running-user settings aren't inspected \u2014 worth asking who each one runs as.",
+  EmailTemplate: "Merge logic in templates isn't inspected \u2014 worth a spot check for stale field references.",
+  QuickAction: "Action logic and visibility aren't inspected \u2014 worth asking whether any action bypasses validation.",
+  CustomNotificationType: "Notification wiring isn't inspected \u2014 worth confirming it points where intended.",
+};
+
 export function buildUnassessed(discoveredTypes, packages) {
   const rows = [];
   for (const t of discoveredTypes ?? []) {
     if (ASSESSED_TYPES.has(t.name)) continue;
-    rows.push({ kind: "Metadata type", name: t.name, flag: "\ud83d\udfe1 Watch",
-      note: t.inFolder ? "folder-based - not retrieved by the script" : "present in the org, no orgspark checks yet" });
+    // Folder-based types take precedence \u2014 "not retrieved by the script" is a real
+    // coverage caveat that outranks any curated prompt.
+    const note = t.inFolder
+      ? "folder-based \u2014 not retrieved by the script; worth confirming nothing critical lives only here."
+      : (UNASSESSED_ASK[t.name]
+         ?? "no orgspark checks yet \u2014 worth asking your team whether this type carries logic or access that should be reviewed.");
+    rows.push({ kind: "Metadata type", name: t.name, flag: "\u25ab\ufe0f", note });
   }
   for (const pk of packages ?? []) {
     const plat = PLATFORM_NS[pk.namespace];
-    if (plat) rows.push({ kind: "Platform (managed)", name: plat + " - " + pk.name, flag: "\ud83d\udfe1 Watch",
-      note: "no platform-specific checks yet; internals are the vendor's, but YOUR configuration of it is unassessed" });
+    if (plat) rows.push({ kind: "Platform (managed)", name: plat + " \u2014 " + pk.name, flag: "\u25ab\ufe0f",
+      note: "no platform-specific checks yet \u2014 worth asking how this package is configured, since YOUR configuration of it (not the vendor's code) is unassessed." });
   }
   return rows;
 }
 
-// Deterministic reuse-vs-rebuild baseline: the health flag re-spoken as a
-// takeover decision (free, offline). ✅=carry forward, 🟡=fix then reuse,
-// 🔴=replacing costs less than carrying. The AI lane then REFINES this with
-// architect judgment — its value is where it OVERRIDES the rule (SK 2026-08-20).
-export function baselineReuse(flag) {
+// Deterministic reuse-vs-rebuild baseline, derived from WHAT MUST CHANGE — not
+// severity (v0.5, from the adversarial review). Fixes two defects: a hard verdict
+// on ABSENT data, and the free tier issuing "Rebuild" (the highest-stakes verdict)
+// while skipping the review gate. Config-level problems stay cheap ("fix in place"),
+// structural problems need rework, absent shape data can't be judged, and the
+// deterministic ceiling is "Review — needs judgment". "Rebuild" is now AI/human-only
+// (the AI lane is behind the review gate) — the free tier never issues it.
+const REUSE_CONFIG = /shar|owd|grant|public read|public\/|private access|permission|orphan|no active|zero assign|consolidat|missing description|help text|http:\/\/|unencrypt|end of support|deprecat|hardcoded|fault path/i;
+const REUSE_STRUCT = /field|bloat|number|rows.?as.?columns|redundant|external.?id|\bloc\b|>\s*1000|handler|in loop|record type|layout|soql|dml|selectiv|\belement|decision|subflow|lookup/i;
+const REUSE_NODATA = /not captured|not retrieved|insufficient|no field data|shape unknown/i;
+
+export function baselineReuse(flag, issues = []) {
   const f = String(flag ?? "");
-  return f.startsWith("\ud83d\udd34") ? "Rebuild clean"
-    : f.startsWith("\ud83d\udfe1") ? "Validate then reuse"
-    : "Reuse as-is";
+  if (f.startsWith("\u2705")) return "Reuse as-is";
+  const text = (Array.isArray(issues) ? issues.join(" \u00b7 ") : String(issues ?? "")).toLowerCase();
+  if (REUSE_NODATA.test(text)) return "Insufficient data \u2014 review";
+  if (REUSE_STRUCT.test(text)) return "Reuse with rework";
+  if (REUSE_CONFIG.test(text)) return "Reuse \u2014 fix in place";
+  return "Review \u2014 needs judgment"; // red/amber, unclassifiable -> never a confident Rebuild
 }
